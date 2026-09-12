@@ -1,0 +1,172 @@
+<Page
+    x:Class="GTA5RageCoopLauncher.Views.ModsPage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+    xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+    xmlns:vm="using:GTA5RageCoopLauncher.ViewModels"
+    xmlns:models="using:GTA5RageCoopLauncher.Models"
+    mc:Ignorable="d">
+
+    <ScrollViewer VerticalScrollBarVisibility="Auto" Padding="24,12,24,24">
+        <StackPanel Spacing="16" MaxWidth="900" HorizontalAlignment="Stretch">
+
+            <!-- Header -->
+            <Grid Margin="0,0,0,8">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+                <StackPanel Grid.Column="0" Spacing="4">
+                    <TextBlock Text="Управление Модами и Загрузчиками" Style="{ThemeResource TitleTextBlockStyle}" FontWeight="SemiBold"/>
+                    <TextBlock Text="Встроенные базовые моды, сброс к заводским настройкам и проверка онлайн обновлений" 
+                               Style="{ThemeResource BodyTextBlockStyle}" Foreground="{ThemeResource TextFillColorSecondaryBrush}"/>
+                </StackPanel>
+            </Grid>
+
+            <!-- Status message -->
+            <InfoBar IsOpen="{x:Bind ViewModel.StatusMessage, Mode=OneWay, Converter={StaticResource StringToBoolConverter}}"
+                     Message="{x:Bind ViewModel.StatusMessage, Mode=OneWay}"
+                     Severity="Informational" IsClosable="True"/>
+
+            <!-- Action Controls Card -->
+            <Border Style="{StaticResource ModernCardStyle}">
+                <StackPanel Spacing="14">
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto"/>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="Auto"/>
+                        </Grid.ColumnDefinitions>
+                        <FontIcon Grid.Column="0" Glyph="&#xE74C;" FontSize="20" Margin="0,0,12,0" Foreground="{ThemeResource AccentTextFillColorPrimaryBrush}"/>
+                        <StackPanel Grid.Column="1">
+                            <TextBlock Text="Быстрые действия с компонентами" FontWeight="SemiBold" FontSize="15" TextWrapping="Wrap"/>
+                            <TextBlock Text="Распаковка чистых встроенных архивов, сброс повреждённых файлов или онлайн проверка" Foreground="{ThemeResource TextFillColorSecondaryBrush}" FontSize="12" TextWrapping="Wrap"/>
+                        </StackPanel>
+                        <ProgressRing Grid.Column="2" IsActive="{x:Bind ViewModel.IsBusy, Mode=OneWay}" Width="24" Height="24" VerticalAlignment="Center"/>
+                    </Grid>
+
+                    <Grid ColumnSpacing="8" RowSpacing="8">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="Auto"/>
+                        </Grid.ColumnDefinitions>
+                        <Button Grid.Column="0" Command="{x:Bind ViewModel.InstallEmbeddedModsCommand}"
+                                Style="{StaticResource AccentButtonStyle}" HorizontalAlignment="Stretch" Height="38">
+                            <StackPanel Orientation="Horizontal" Spacing="8">
+                                <FontIcon Glyph="&#xE896;"/>
+                                <TextBlock Text="Установить базовые моды" TextTrimming="CharacterEllipsis"/>
+                            </StackPanel>
+                        </Button>
+                        <Button Grid.Column="1" Command="{x:Bind ViewModel.ResetToFactoryDefaultsCommand}"
+                                HorizontalAlignment="Stretch" Height="38" ToolTipService.ToolTip="Восстановить исходные файлы и очистить скрипты">
+                            <StackPanel Orientation="Horizontal" Spacing="8">
+                                <FontIcon Glyph="&#xE777;"/>
+                                <TextBlock Text="Сбросить моды до заводских" TextTrimming="CharacterEllipsis"/>
+                            </StackPanel>
+                        </Button>
+                        <Button Grid.Column="2" Command="{x:Bind ViewModel.CheckOnlineUpdatesCommand}"
+                                HorizontalAlignment="Stretch" Height="38" ToolTipService.ToolTip="Проверить GitHub Releases на наличие новых версий">
+                            <StackPanel Orientation="Horizontal" Spacing="8">
+                                <FontIcon Glyph="&#xE753;"/>
+                                <TextBlock Text="Проверить обновления онлайн" TextTrimming="CharacterEllipsis"/>
+                            </StackPanel>
+                        </Button>
+                        <Button Grid.Column="3" Command="{x:Bind ViewModel.RefreshComponentsCommand}" Height="38" ToolTipService.ToolTip="Перепроверить файлы в папке">
+                            <FontIcon Glyph="&#xE72C;"/>
+                        </Button>
+                    </Grid>
+                </StackPanel>
+            </Border>
+
+            <!-- Online Updates Results (if any) -->
+            <ItemsControl ItemsSource="{x:Bind ViewModel.Updates, Mode=OneWay}">
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate x:DataType="models:ModUpdateInfo">
+                        <Border Style="{StaticResource ModernCardStyle}" Margin="0,0,0,8" BorderBrush="{ThemeResource AccentTextFillColorPrimaryBrush}" BorderThickness="1">
+                            <Grid ColumnSpacing="12">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="Auto"/>
+                                    <ColumnDefinition Width="Auto"/>
+                                </Grid.ColumnDefinitions>
+                                <StackPanel Grid.Column="0" Spacing="2">
+                                    <TextBlock Text="{x:Bind ModName}" FontWeight="SemiBold" FontSize="14"/>
+                                    <TextBlock Text="{x:Bind ReleaseNotes}" Foreground="{ThemeResource TextFillColorSecondaryBrush}" FontSize="12" TextWrapping="Wrap"/>
+                                </StackPanel>
+                                <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="2">
+                                    <TextBlock Text="Версия:" FontSize="11" Foreground="{ThemeResource TextFillColorSecondaryBrush}"/>
+                                    <TextBlock Text="{x:Bind LatestVersion}" FontWeight="SemiBold" FontSize="13"/>
+                                </StackPanel>
+                                <Button Grid.Column="2" VerticalAlignment="Center" Click="OpenDownload_Click" Tag="{x:Bind ReleaseUrl}">
+                                    <StackPanel Orientation="Horizontal" Spacing="6">
+                                        <FontIcon Glyph="&#xE8A7;" FontSize="14"/>
+                                        <TextBlock Text="GitHub"/>
+                                    </StackPanel>
+                                </Button>
+                            </Grid>
+                        </Border>
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
+            <!-- Drag & Drop Zone Card -->
+            <Border Style="{StaticResource ModernCardStyle}"
+                    AllowDrop="True" DragOver="DropZone_DragOver" Drop="DropZone_Drop"
+                    BorderBrush="{ThemeResource AccentTextFillColorPrimaryBrush}" BorderThickness="1"
+                    Background="{ThemeResource LayerFillColorDefaultBrush}">
+                <StackPanel Spacing="6" HorizontalAlignment="Center" VerticalAlignment="Center" Padding="20">
+                    <FontIcon Glyph="&#xE898;" FontSize="28" Foreground="{ThemeResource AccentTextFillColorPrimaryBrush}"/>
+                    <TextBlock Text="Перетащите ZIP-архив мода сюда (Drag &amp; Drop)" FontWeight="SemiBold" FontSize="15" HorizontalAlignment="Center"/>
+                    <TextBlock Text="Поддерживаются ScriptHookV.zip, ScriptHookVDotNet.zip, RageCoop.Client.zip, RageCoop.Server.zip" 
+                               Foreground="{ThemeResource TextFillColorSecondaryBrush}" FontSize="12" HorizontalAlignment="Center"/>
+                </StackPanel>
+            </Border>
+
+            <!-- Mod components list -->
+            <ItemsControl ItemsSource="{x:Bind ViewModel.Components, Mode=OneWay}">
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate x:DataType="models:ModComponentInfo">
+                        <Border Style="{StaticResource ModernCardStyle}" Margin="0,0,0,12">
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="Auto"/>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="Auto"/>
+                                    <ColumnDefinition Width="Auto"/>
+                                </Grid.ColumnDefinitions>
+
+                                <!-- Status Icon -->
+                                <Ellipse Grid.Column="0" Width="12" Height="12" Margin="0,0,16,0" VerticalAlignment="Center"
+                                         Fill="{x:Bind IsInstalled, Converter={StaticResource BoolToStatusBrushConverter}}"/>
+
+                                <!-- Title & Description -->
+                                <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="2">
+                                    <TextBlock Text="{x:Bind Name}" FontWeight="SemiBold" FontSize="15"/>
+                                    <TextBlock Text="{x:Bind Description}" Foreground="{ThemeResource TextFillColorSecondaryBrush}" FontSize="12" TextWrapping="Wrap"/>
+                                </StackPanel>
+
+                                <!-- Status Badge -->
+                                <Border Grid.Column="2" Margin="12,0" VerticalAlignment="Center" CornerRadius="4" Padding="8,4"
+                                        Background="{ThemeResource LayerFillColorDefaultBrush}">
+                                    <TextBlock Text="{x:Bind StatusText}" FontSize="12" FontWeight="Medium"
+                                               Foreground="{x:Bind IsInstalled, Converter={StaticResource BoolToStatusBrushConverter}}"/>
+                                </Border>
+
+                                <!-- Download Button -->
+                                <Button Grid.Column="3" VerticalAlignment="Center" Click="OpenDownload_Click" Tag="{x:Bind DownloadUrl}">
+                                    <StackPanel Orientation="Horizontal" Spacing="6">
+                                        <FontIcon Glyph="&#xE896;" FontSize="14"/>
+                                        <TextBlock Text="Скачать"/>
+                                    </StackPanel>
+                                </Button>
+                            </Grid>
+                        </Border>
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
+
+        </StackPanel>
+    </ScrollViewer>
+</Page>

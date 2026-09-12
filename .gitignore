@@ -17,9 +17,18 @@ venv/
 *.msi
 *.zip
 
+# .NET / WinUI 3
+bin/
+obj/
+release_output/
+*.user
+*.suo
+.vs/
+
 # Keep generated specs and source assets tracked explicitly.
 !GTA5CoopInstaller.spec
 !GTA5CoopLauncher.spec
 !assets/
 !assets/app_icon.ico
 !assets/github-avatar.png
+!GTA5RageCoopLauncher/Assets/AppIcon.ico

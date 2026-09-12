@@ -1,0 +1,119 @@
+<Page
+    x:Class="GTA5RageCoopLauncher.Views.DashboardPage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+    xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+    xmlns:vm="using:GTA5RageCoopLauncher.ViewModels"
+    mc:Ignorable="d">
+
+    <ScrollViewer VerticalScrollBarVisibility="Auto" Padding="24,12,24,24">
+        <StackPanel Spacing="20" MaxWidth="1100" HorizontalAlignment="Stretch">
+
+            <!-- Title -->
+            <StackPanel Spacing="4">
+                <TextBlock Text="GTA5 RAGECOOP — Единый Дашборд" Style="{ThemeResource TitleTextBlockStyle}" FontWeight="SemiBold"/>
+                <TextBlock Text="Быстрое переключение между хостингом и подключением к игре из единого центра управления" 
+                           Style="{ThemeResource BodyTextBlockStyle}" Foreground="{ThemeResource TextFillColorSecondaryBrush}"/>
+            </StackPanel>
+
+            <!-- 2-Column Responsive Grid -->
+            <Grid ColumnSpacing="20">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" MinWidth="340"/>
+                    <ColumnDefinition Width="*" MinWidth="340"/>
+                </Grid.ColumnDefinitions>
+
+                <!-- LEFT: Host Panel -->
+                <Border Grid.Column="0" Style="{StaticResource ModernCardStyle}">
+                    <StackPanel Spacing="16">
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto"/>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="Auto"/>
+                            </Grid.ColumnDefinitions>
+                            <FontIcon Grid.Column="0" Glyph="&#xE8B9;" FontSize="20" Margin="0,0,10,0" Foreground="{ThemeResource AccentTextFillColorPrimaryBrush}"/>
+                            <TextBlock Grid.Column="1" Text="Я Хост (Сервер)" FontWeight="SemiBold" FontSize="16" VerticalAlignment="Center"/>
+                            <Border Grid.Column="2" CornerRadius="6" Padding="8,4" Background="{ThemeResource LayerFillColorDefaultBrush}">
+                                <StackPanel Orientation="Horizontal" Spacing="6">
+                                    <Ellipse Width="8" Height="8" Fill="{x:Bind HostVm.IsServerRunning, Mode=OneWay, Converter={StaticResource BoolToStatusBrushConverter}}"/>
+                                    <TextBlock Text="{x:Bind HostVm.ServerStatusText, Mode=OneWay}" FontSize="11" FontWeight="Medium"/>
+                                </StackPanel>
+                            </Border>
+                        </Grid>
+
+                        <TextBlock Text="Запустите сервер и передайте сгенерированный адрес друзьям:" Foreground="{ThemeResource TextFillColorSecondaryBrush}" FontSize="12"/>
+
+                        <!-- Start / Stop Button -->
+                        <Button Command="{x:Bind HostVm.ToggleServerCommand}"
+                                Style="{StaticResource AccentButtonStyle}" HorizontalAlignment="Stretch" Height="44">
+                            <StackPanel Orientation="Horizontal" Spacing="8" HorizontalAlignment="Center">
+                                <FontIcon Glyph="{x:Bind HostVm.IsServerRunning, Mode=OneWay, Converter={StaticResource BoolToPlayStopGlyphConverter}}"/>
+                                <TextBlock Text="{x:Bind HostVm.IsServerRunning, Mode=OneWay, Converter={StaticResource BoolToStartStopTextConverter}}"/>
+                            </StackPanel>
+                        </Button>
+
+                        <!-- Share Address Box -->
+                        <StackPanel Spacing="6">
+                            <TextBlock Text="Адрес для друга:" FontWeight="Medium" FontSize="13"/>
+                            <Grid ColumnSpacing="8">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="Auto"/>
+                                </Grid.ColumnDefinitions>
+                                <TextBox Grid.Column="0" Text="{x:Bind HostVm.ShareAddress, Mode=OneWay}" IsReadOnly="True" 
+                                         FontFamily="Consolas" PlaceholderText="Запустите сервер..."/>
+                                <Button Grid.Column="1" Command="{x:Bind HostVm.CopyAddressCommand}" 
+                                        IsEnabled="{x:Bind HostVm.CanCopyAddress, Mode=OneWay}">
+                                    <FontIcon Glyph="&#xE8C8;"/>
+                                </Button>
+                            </Grid>
+                        </StackPanel>
+
+                        <StackPanel Orientation="Horizontal" Spacing="8">
+                            <Button Content="Открыть VPN" Command="{x:Bind HostVm.OpenVpnCommand}"/>
+                            <Button Content="Обновить сеть" Command="{x:Bind HostVm.RefreshNetworkCommand}"/>
+                        </StackPanel>
+                    </StackPanel>
+                </Border>
+
+                <!-- RIGHT: Player Panel -->
+                <Border Grid.Column="1" Style="{StaticResource ModernCardStyle}">
+                    <StackPanel Spacing="16">
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto"/>
+                                <ColumnDefinition Width="*"/>
+                            </Grid.ColumnDefinitions>
+                            <FontIcon Grid.Column="0" Glyph="&#xE701;" FontSize="20" Margin="0,0,10,0" Foreground="{ThemeResource AccentTextFillColorPrimaryBrush}"/>
+                            <TextBlock Grid.Column="1" Text="Я Игрок (Подключение)" FontWeight="SemiBold" FontSize="16" VerticalAlignment="Center"/>
+                        </Grid>
+
+                        <TextBlock Text="Введите адрес, который дал хост, для моментального входа в игру:" Foreground="{ThemeResource TextFillColorSecondaryBrush}" FontSize="12"/>
+
+                        <!-- Target address input -->
+                        <StackPanel Spacing="6">
+                            <TextBlock Text="Адрес хоста (host:port):" FontWeight="Medium" FontSize="13"/>
+                            <TextBox Text="{x:Bind PlayerVm.TargetServerAddress, Mode=TwoWay}"
+                                     FontFamily="Consolas" PlaceholderText="например: 10.44.1.14:4499 или xxx.playit.gg:51795"/>
+                        </StackPanel>
+
+                        <!-- Launch Button -->
+                        <Button Command="{x:Bind PlayerVm.ConnectAndLaunchCommand}"
+                                Style="{StaticResource AccentButtonStyle}" HorizontalAlignment="Stretch" Height="44">
+                            <StackPanel Orientation="Horizontal" Spacing="8" HorizontalAlignment="Center">
+                                <FontIcon Glyph="&#xE768;"/>
+                                <TextBlock Text="Подключить и Запустить GTA V"/>
+                            </StackPanel>
+                        </Button>
+
+                        <TextBlock Text="Лаунчер запишет конфиг и запустит GTA V. В игре нажмите F9/F12." 
+                                   Foreground="{ThemeResource TextFillColorTertiaryBrush}" FontSize="12"/>
+                    </StackPanel>
+                </Border>
+            </Grid>
+
+        </StackPanel>
+    </ScrollViewer>
+</Page>

@@ -1,0 +1,62 @@
+<ContentDialog
+    x:Class="GTA5RageCoopLauncher.Views.FriendConnectDialog"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+    xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+    mc:Ignorable="d"
+    Title="Подключение к другу (RageCoop)"
+    PrimaryButtonText="Записать настройки и запустить GTA V"
+    CloseButtonText="Отмена"
+    DefaultButton="Primary"
+    PrimaryButtonClick="ContentDialog_PrimaryButtonClick">
+
+    <StackPanel Spacing="16" Width="440" Margin="0,8,0,0">
+        <!-- Error / Info bar -->
+        <InfoBar x:Name="StatusInfoBar" IsOpen="False" Severity="Error" IsClosable="True"/>
+
+        <!-- Server Information Card -->
+        <Border Style="{StaticResource ModernCardStyle}">
+            <StackPanel Spacing="10">
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="Auto"/>
+                    </Grid.ColumnDefinitions>
+                    <TextBlock x:Name="ServerNameText" Text="GTA 5 Coop Server" FontWeight="SemiBold" FontSize="16" TextTrimming="CharacterEllipsis"/>
+                    <Border Grid.Column="1" Background="{ThemeResource LayerFillColorDefaultBrush}" CornerRadius="4" Padding="8,2">
+                        <TextBlock x:Name="VpnNameText" Text="Radmin VPN" FontSize="11" FontWeight="Medium" Foreground="{ThemeResource AccentTextFillColorPrimaryBrush}"/>
+                    </Border>
+                </Grid>
+
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto"/>
+                        <ColumnDefinition Width="*"/>
+                    </Grid.ColumnDefinitions>
+                    <TextBlock Grid.Column="0" Text="Адрес подключения: " Foreground="{ThemeResource TextFillColorSecondaryBrush}" FontSize="13"/>
+                    <TextBlock x:Name="AddressText" Grid.Column="1" Text="26.12.34.56:4499" FontFamily="Consolas" FontWeight="SemiBold" FontSize="14"/>
+                </Grid>
+            </StackPanel>
+        </Border>
+
+        <!-- GTA V Folder Check -->
+        <Border Style="{StaticResource ModernCardStyle}">
+            <StackPanel Spacing="10">
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="Auto"/>
+                    </Grid.ColumnDefinitions>
+                    <TextBlock Text="Папка игры GTA V" FontWeight="SemiBold" FontSize="14"/>
+                    <Button Grid.Column="1" Content="Обзор..." Click="BrowseGameFolder_Click" Padding="12,4"/>
+                </Grid>
+                <TextBox x:Name="GamePathBox" TextChanged="GamePathBox_TextChanged" PlaceholderText="D:\Games\Grand Theft Auto V"/>
+                <TextBlock x:Name="FolderValidationText" Text="Проверка папки..." FontSize="12" TextWrapping="Wrap"/>
+            </StackPanel>
+        </Border>
+
+        <TextBlock Text="При нажатии будут проверены и установлены моды, записан IP адрес сервера и запущена игра." 
+                   FontSize="12" Foreground="{ThemeResource TextFillColorSecondaryBrush}" TextWrapping="Wrap"/>
+    </StackPanel>
+</ContentDialog>

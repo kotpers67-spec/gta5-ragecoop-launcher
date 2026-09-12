@@ -1,0 +1,10 @@
+{
+  "profiles": {
+    "GTA5RageCoopLauncher (Package)": {
+      "commandName": "MsixPackage"
+    },
+    "GTA5RageCoopLauncher (Unpackaged)": {
+      "commandName": "Project"
+    }
+  }
+}
