@@ -24,6 +24,7 @@ release_output/
 *.user
 *.suo
 .vs/
+.agents/
 
 # Keep generated specs and source assets tracked explicitly.
 !GTA5CoopInstaller.spec

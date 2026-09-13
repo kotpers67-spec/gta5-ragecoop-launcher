@@ -76,10 +76,15 @@ public class SettingsViewModelTests
     }
 
     [Theory]
-    [InlineData(BackgroundEffectType.Mica, 0)]
-    [InlineData(BackgroundEffectType.NeonGtaPulse, 1)]
+    [InlineData(BackgroundEffectType.MicaAlt, 0)]
+    [InlineData(BackgroundEffectType.Mica, 1)]
     [InlineData(BackgroundEffectType.LosSantosCinematic, 2)]
-    [InlineData(BackgroundEffectType.Minimal, 3)]
+    [InlineData(BackgroundEffectType.LosSantosSunset, 3)]
+    [InlineData(BackgroundEffectType.NeonNight, 4)]
+    [InlineData(BackgroundEffectType.VinewoodSkyline, 5)]
+    [InlineData(BackgroundEffectType.DelPerroTwilight, 6)]
+    [InlineData(BackgroundEffectType.CyberPulse, 7)]
+    [InlineData(BackgroundEffectType.Minimal, 8)]
     public void SettingsViewModel_InitializesBackgroundEffectIndex_FromConfig(BackgroundEffectType effect, int expectedIndex)
     {
         var config = new LauncherConfig { BackgroundEffect = effect };
@@ -148,27 +153,31 @@ public class SettingsViewModelTests
     public void SettingsViewModel_ReactiveBackgroundEffectChange_UpdatesConfigImmediately()
     {
         var tempConfigFile = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "launcher_config.json");
-        var config = new LauncherConfig { BackgroundEffect = BackgroundEffectType.Mica };
+        var config = new LauncherConfig { BackgroundEffect = BackgroundEffectType.MicaAlt };
         var logger = new LoggerService();
         var modService = new ModService();
 
         var vm = CreateViewModel(config, logger, modService);
 
-        // Reactively switch to NeonGtaPulse
+        // Reactively switch to Mica
         SetProperty(vm, "BackgroundEffectIndex", 1);
-        Assert.Equal(BackgroundEffectType.NeonGtaPulse, config.BackgroundEffect);
+        Assert.Equal(BackgroundEffectType.Mica, config.BackgroundEffect);
 
         // Reactively switch to LosSantosCinematic
         SetProperty(vm, "BackgroundEffectIndex", 2);
         Assert.Equal(BackgroundEffectType.LosSantosCinematic, config.BackgroundEffect);
 
+        // Reactively switch to CyberPulse
+        SetProperty(vm, "BackgroundEffectIndex", 7);
+        Assert.Equal(BackgroundEffectType.CyberPulse, config.BackgroundEffect);
+
         // Reactively switch to Minimal
-        SetProperty(vm, "BackgroundEffectIndex", 3);
+        SetProperty(vm, "BackgroundEffectIndex", 8);
         Assert.Equal(BackgroundEffectType.Minimal, config.BackgroundEffect);
 
-        // Reactively switch back to Mica
+        // Reactively switch back to MicaAlt
         SetProperty(vm, "BackgroundEffectIndex", 0);
-        Assert.Equal(BackgroundEffectType.Mica, config.BackgroundEffect);
+        Assert.Equal(BackgroundEffectType.MicaAlt, config.BackgroundEffect);
     }
 
     [Fact]

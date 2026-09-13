@@ -23,7 +23,13 @@ public partial class SettingsViewModel : ObservableObject
     private int _themeIndex; // 0 = System Mica, 1 = Dark, 2 = Light
 
     [ObservableProperty]
-    private int _backgroundEffectIndex; // 0 = Mica, 1 = NeonGtaPulse, 2 = LosSantosCinematic, 3 = Minimal
+    private int _backgroundEffectIndex; // 0 = MicaAlt, 1 = Mica, 2 = LosSantosCinematic, 3 = LosSantosSunset, 4 = NeonNight, 5 = VinewoodSkyline, 6 = DelPerroTwilight, 7 = CyberPulse, 8 = Minimal
+
+    [ObservableProperty]
+    private double _backgroundDimming = 60;
+
+    [ObservableProperty]
+    private bool _isWallpaperSelected;
 
     [ObservableProperty]
     private string _tunnelBackend = "vpn_lan";
@@ -55,6 +61,8 @@ public partial class SettingsViewModel : ObservableObject
 
         // Initialize Background Visual Effect
         BackgroundEffectIndex = (int)config.BackgroundEffect;
+        BackgroundDimming = config.BackgroundDimming > 0 ? config.BackgroundDimming * 100 : 60;
+        IsWallpaperSelected = BackgroundEffectIndex >= 2 && BackgroundEffectIndex <= 7;
 
         // Initialize In-Game Menu Settings
         MenuKeyIndex = config.InGameMenuKey switch
@@ -80,12 +88,13 @@ public partial class SettingsViewModel : ObservableObject
     partial void OnBackgroundEffectIndexChanged(int value)
     {
         Config.BackgroundEffect = (BackgroundEffectType)value;
+        IsWallpaperSelected = value >= 2 && value <= 7;
 
         try
         {
             if (App.MainWindowInstance != null)
             {
-                App.MainWindowInstance.ApplyBackgroundEffect((BackgroundEffectType)value);
+                App.MainWindowInstance.ApplyBackgroundEffect((BackgroundEffectType)value, BackgroundDimming / 100.0);
             }
         }
         catch
@@ -95,6 +104,25 @@ public partial class SettingsViewModel : ObservableObject
 
         SaveConfigToFile();
         _logger.Log($"Фоновый визуальный эффект переключен на: {(BackgroundEffectType)value}");
+    }
+
+    partial void OnBackgroundDimmingChanged(double value)
+    {
+        Config.BackgroundDimming = Math.Clamp(value / 100.0, 0.10, 0.95);
+
+        try
+        {
+            if (App.MainWindowInstance != null)
+            {
+                App.MainWindowInstance.ApplyBackgroundEffect((BackgroundEffectType)BackgroundEffectIndex, Config.BackgroundDimming);
+            }
+        }
+        catch
+        {
+            // Ignore UI thread / test environment exceptions
+        }
+
+        SaveConfigToFile();
     }
 
     private void SaveConfigToFile()

@@ -9,7 +9,7 @@
     Title="GTA V RAGECOOP Launcher"
     mc:Ignorable="d">
     <Window.SystemBackdrop>
-        <MicaBackdrop />
+        <MicaBackdrop Kind="BaseAlt" />
     </Window.SystemBackdrop>
 
     <Grid>
@@ -20,12 +20,11 @@
 
         <!-- Dynamic Background Layer Container -->
         <Grid Grid.RowSpan="2">
-            <Border x:Name="MinimalBackgroundBorder" Background="#0A0E17" Visibility="Collapsed" />
-            <Grid x:Name="CinematicBackgroundGrid" Visibility="Collapsed">
-                <Image Source="ms-appx:///github_banner.jpg" Stretch="UniformToFill" />
-                <Border Background="#D00B0E14" />
+            <Border x:Name="MinimalBackgroundBorder" Background="{ThemeResource ApplicationPageBackgroundThemeBrush}" Visibility="Collapsed" />
+            <Grid x:Name="ImageBackgroundGrid" Visibility="Collapsed">
+                <Image x:Name="BackgroundImageControl" Stretch="UniformToFill" />
+                <Border x:Name="BackgroundScrimBorder" Background="#990A0E17" />
             </Grid>
-            <Canvas x:Name="NeonPulseCanvas" Background="#0A0E17" Visibility="Collapsed" HorizontalAlignment="Stretch" VerticalAlignment="Stretch" />
         </Grid>
 
         <Grid x:Name="AppTitleBar" Height="32" VerticalAlignment="Top">

@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using GTA5RageCoopLauncher.ViewModels;
 using GTA5RageCoopLauncher.Views;
 using Microsoft.UI.Xaml;
@@ -14,20 +14,23 @@ public sealed partial class MainPage : Page
     {
         this.InitializeComponent();
 
-        // Initialize Tab Frames
-        HostTabFrame.Navigate(typeof(HostPage));
-        PlayerTabFrame.Navigate(typeof(PlayerPage));
-        ModsTabFrame.Navigate(typeof(ModsPage));
-        LogsTabFrame.Navigate(typeof(LogsPage));
-        SettingsTabFrame.Navigate(typeof(SettingsPage));
-
-        // Initialize Dashboard Frame
-        DashboardFrame.Navigate(typeof(DashboardPage));
+        if (ViewModel.IsTabsVisible)
+        {
+            HostTabFrame.Navigate(typeof(HostPage));
+            PlayerTabFrame.Navigate(typeof(PlayerPage));
+            ModsTabFrame.Navigate(typeof(ModsPage));
+            LogsTabFrame.Navigate(typeof(LogsPage));
+            SettingsTabFrame.Navigate(typeof(SettingsPage));
+        }
+        else if (ViewModel.IsDashboardVisible)
+        {
+            DashboardFrame.Navigate(typeof(DashboardPage));
+        }
     }
 
     private void NavView_Loaded(object sender, RoutedEventArgs e)
     {
-        if (NavView.MenuItems.Count > 0)
+        if (NavView.MenuItems.Count > 0 && ContentFrame.Content == null)
         {
             NavView.SelectedItem = NavView.MenuItems[0];
             ContentFrame.Navigate(typeof(HostPage));

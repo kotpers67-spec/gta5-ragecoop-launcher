@@ -13,7 +13,8 @@ public class LauncherConfig
     public string SelectedGamePath { get; set; } = "";
     public NavigationStyle NavigationStyle { get; set; } = NavigationStyle.Sidebar;
     public string Theme { get; set; } = "Dark";
-    public BackgroundEffectType BackgroundEffect { get; set; } = BackgroundEffectType.Mica;
+    public BackgroundEffectType BackgroundEffect { get; set; } = BackgroundEffectType.MicaAlt;
+    public double BackgroundDimming { get; set; } = 0.60;
 
     public string InGameMenuKey { get; set; } = "F9";
     public bool InGameFlipMenu { get; set; } = false;

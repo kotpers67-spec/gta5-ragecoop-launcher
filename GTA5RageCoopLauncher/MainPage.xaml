@@ -14,11 +14,11 @@
         <FontIconSource x:Key="ModsIconSource" Glyph="&#xE898;"/>
         <FontIconSource x:Key="LogsIconSource" Glyph="&#xE7BA;"/>
         <FontIconSource x:Key="SettingsIconSource" Glyph="&#xE713;"/>
+        <SolidColorBrush x:Key="TabViewButtonBackground" Color="Transparent"/>
+        <SolidColorBrush x:Key="TabViewItemHeaderBackground" Color="Transparent"/>
     </Page.Resources>
 
     <Grid>
-        <!-- Subtle dark scrim overlay ensuring consistent WCAG 2.1 AA readability across dynamic backdrops -->
-        <Border Background="#660A0E17" IsHitTestVisible="False" />
 
         <!-- 1. SIDEBAR MODE (NavigationView) -->
         <NavigationView x:Name="NavView"

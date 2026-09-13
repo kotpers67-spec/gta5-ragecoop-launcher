@@ -73,23 +73,48 @@
 
             <!-- Setting 3: Dynamic Background Visual Effects -->
             <Border Style="{StaticResource ModernCardStyle}">
-                <Grid>
-                    <Grid.ColumnDefinitions>
-                        <ColumnDefinition Width="*"/>
-                        <ColumnDefinition Width="Auto"/>
-                    </Grid.ColumnDefinitions>
-                    <StackPanel Grid.Column="0" Spacing="2" Margin="0,0,16,0">
-                        <TextBlock Text="Фоновые визуальные эффекты" FontWeight="SemiBold" FontSize="15"/>
-                        <TextBlock Text="Выбор режима динамического фона: нативный Mica, неоновые частицы GTA Pulse, кинематографичный арт или минимализм" 
-                                   Foreground="{ThemeResource TextFillColorSecondaryBrush}" FontSize="12" TextWrapping="Wrap"/>
-                    </StackPanel>
-                    <ComboBox Grid.Column="1" SelectedIndex="{x:Bind ViewModel.BackgroundEffectIndex, Mode=TwoWay}" Width="320" VerticalAlignment="Center">
-                        <ComboBoxItem Content="Только системный Mica (по умолчанию)"/>
-                        <ComboBoxItem Content="Неоновые частицы и живой градиент (GTA Pulse)"/>
-                        <ComboBoxItem Content="Акриловое стекло с кинематографичным артом (Los Santos Cinematic)"/>
-                        <ComboBoxItem Content="Выключить эффекты (минималистичный режим)"/>
-                    </ComboBox>
-                </Grid>
+                <StackPanel Spacing="12">
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="Auto"/>
+                        </Grid.ColumnDefinitions>
+                        <StackPanel Grid.Column="0" Spacing="2" Margin="0,0,16,0">
+                            <TextBlock Text="Фоновые визуальные эффекты" FontWeight="SemiBold" FontSize="15"/>
+                            <TextBlock Text="Нативный Windows 11 Mica Alt или один из 6 подобранных атмосферных артов Лос-Сантоса" 
+                                       Foreground="{ThemeResource TextFillColorSecondaryBrush}" FontSize="12" TextWrapping="Wrap"/>
+                        </StackPanel>
+                        <ComboBox Grid.Column="1" SelectedIndex="{x:Bind ViewModel.BackgroundEffectIndex, Mode=TwoWay}" Width="340" VerticalAlignment="Center">
+                            <ComboBoxItem Content="Windows 11 Mica Alt (Рекомендуемый)"/>
+                            <ComboBoxItem Content="Windows 11 Mica Base"/>
+                            <ComboBoxItem Content="Фирменный арт RageCoop (Los Santos Cinematic)"/>
+                            <ComboBoxItem Content="Закат над городом (Los Santos Sunset)"/>
+                            <ComboBoxItem Content="Неоновый ночной центр (Downtown Neon Night)"/>
+                            <ComboBoxItem Content="Панорама Вайнвуда (Vinewood Skyline)"/>
+                            <ComboBoxItem Content="Сумерки Дель-Перро (Del Perro Twilight)"/>
+                            <ComboBoxItem Content="Кибер-ночь Лос-Сантос (Cyber Pulse)"/>
+                            <ComboBoxItem Content="Минималистичный (Без фона)"/>
+                        </ComboBox>
+                    </Grid>
+
+                    <!-- Background Dimming Slider (visible when wallpaper is selected) -->
+                    <Grid Visibility="{x:Bind ViewModel.IsWallpaperSelected, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}" Margin="0,4,0,0">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="Auto"/>
+                        </Grid.ColumnDefinitions>
+                        <StackPanel Grid.Column="0" Spacing="2">
+                            <TextBlock Text="Интенсивность затемнения фона" FontSize="13" FontWeight="Medium"/>
+                            <TextBlock Text="Регулировка прозрачности полупрозрачной подложки для идеальной читаемости текста" 
+                                       Foreground="{ThemeResource TextFillColorSecondaryBrush}" FontSize="11" TextWrapping="Wrap"/>
+                        </StackPanel>
+                        <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+                            <Slider Minimum="20" Maximum="90" StepFrequency="5" Width="200" Value="{x:Bind ViewModel.BackgroundDimming, Mode=TwoWay}"/>
+                            <TextBlock Text="{x:Bind ViewModel.BackgroundDimming, Mode=OneWay}" VerticalAlignment="Center" Width="32"/>
+                            <TextBlock Text="%" VerticalAlignment="Center"/>
+                        </StackPanel>
+                    </Grid>
+                </StackPanel>
             </Border>
 
             <!-- Setting 4: Default Port -->
