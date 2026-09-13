@@ -424,4 +424,71 @@ public class ModServiceTests
             Directory.Delete(tmp, true);
         }
     }
+
+    [Fact]
+    public void UnloadAllModsFromGame_RemovesAllModFilesAndCreatesBackup()
+    {
+        var tmp = Path.Combine(Path.GetTempPath(), Guid.NewGuid().ToString());
+        Directory.CreateDirectory(tmp);
+        try
+        {
+            // Create mock game files
+            File.WriteAllText(Path.Combine(tmp, "GTA5.exe"), "fake_binary");
+            File.WriteAllText(Path.Combine(tmp, "dinput8.dll"), "fake_loader");
+            File.WriteAllText(Path.Combine(tmp, "ScriptHookV.dll"), "fake_shv");
+            File.WriteAllText(Path.Combine(tmp, "ScriptHookVDotNet.asi"), "fake_asi");
+            File.WriteAllText(Path.Combine(tmp, "custom_mod.asi"), "custom_asi");
+            File.WriteAllText(Path.Combine(tmp, "args.txt"), "fake_args");
+
+            var scriptsDir = Path.Combine(tmp, "scripts");
+            Directory.CreateDirectory(scriptsDir);
+            File.WriteAllText(Path.Combine(scriptsDir, "RageCoop.Client.dll"), "fake_coop");
+
+            var msgs = _modService.UnloadAllModsFromGame(tmp, createBackup: true);
+
+            // GTA5.exe must remain intact
+            Assert.True(File.Exists(Path.Combine(tmp, "GTA5.exe")));
+
+            // Mod files must be gone
+            Assert.False(File.Exists(Path.Combine(tmp, "dinput8.dll")));
+            Assert.False(File.Exists(Path.Combine(tmp, "ScriptHookV.dll")));
+            Assert.False(File.Exists(Path.Combine(tmp, "ScriptHookVDotNet.asi")));
+            Assert.False(File.Exists(Path.Combine(tmp, "custom_mod.asi")));
+            Assert.False(File.Exists(Path.Combine(tmp, "args.txt")));
+            Assert.False(Directory.Exists(scriptsDir));
+
+            // Backup directory must exist and contain backed up files
+            var backupDirs = Directory.GetDirectories(tmp, "_mods_backup_*");
+            Assert.Single(backupDirs);
+            Assert.True(File.Exists(Path.Combine(backupDirs[0], "dinput8.dll")));
+            Assert.True(File.Exists(Path.Combine(backupDirs[0], "ScriptHookV.dll")));
+            Assert.True(File.Exists(Path.Combine(backupDirs[0], "scripts", "RageCoop.Client.dll")));
+
+            Assert.Contains(msgs, m => m.Contains("GTA V очищена"));
+        }
+        finally
+        {
+            Directory.Delete(tmp, true);
+        }
+    }
+
+    [Fact]
+    public void UnloadAllModsFromGame_WhenAlreadyClean_ReportsClean()
+    {
+        var tmp = Path.Combine(Path.GetTempPath(), Guid.NewGuid().ToString());
+        Directory.CreateDirectory(tmp);
+        try
+        {
+            File.WriteAllText(Path.Combine(tmp, "GTA5.exe"), "clean_game");
+
+            var msgs = _modService.UnloadAllModsFromGame(tmp, createBackup: true);
+
+            Assert.True(File.Exists(Path.Combine(tmp, "GTA5.exe")));
+            Assert.Contains(msgs, m => m.Contains("Игра уже чистая"));
+        }
+        finally
+        {
+            Directory.Delete(tmp, true);
+        }
+    }
 }

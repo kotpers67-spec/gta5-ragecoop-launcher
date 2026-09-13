@@ -28,6 +28,7 @@ public interface IModService
     string? GetEmbeddedModsDirectory();
     List<string> InstallAllEmbeddedMods(string gamePath);
     List<string> ResetToFactoryDefaults(string gamePath);
+    List<string> UnloadAllModsFromGame(string gamePath, bool createBackup = true);
     System.Threading.Tasks.Task<List<ModUpdateInfo>> CheckOnlineUpdatesAsync();
 }
 
@@ -764,6 +765,131 @@ public class ModService : IModService
 
         messages.Add("Сброс к заводским настройкам успешно завершён!");
         return messages;
+    }
+
+    public List<string> UnloadAllModsFromGame(string gamePath, bool createBackup = true)
+    {
+        var messages = new List<string>();
+        if (string.IsNullOrWhiteSpace(gamePath) || !Directory.Exists(gamePath))
+        {
+            messages.Add("Ошибка: Папка игры не найдена.");
+            return messages;
+        }
+
+        var modFileNames = new HashSet<string>(StringComparer.OrdinalIgnoreCase)
+        {
+            "dinput8.dll",
+            "ScriptHookV.dll",
+            "ScriptHookVDotNet.asi",
+            "ScriptHookVDotNet.ini",
+            "ScriptHookVDotNet2.dll",
+            "ScriptHookVDotNet3.dll",
+            "ScriptHookVDotNet.dll",
+            "MinHook.x64.dll",
+            "NativeTrainer.asi",
+            "args.txt",
+            "ScriptHookV.log",
+            "asiloader.log",
+            "ScriptHookVDotNet.log",
+            "RageCoop.log",
+            "xinput1_4.dll"
+        };
+
+        try
+        {
+            foreach (var asi in Directory.GetFiles(gamePath, "*.asi", SearchOption.TopDirectoryOnly))
+            {
+                modFileNames.Add(Path.GetFileName(asi));
+            }
+        }
+        catch { }
+
+        var modDirectoryNames = new[] { "scripts", "RageCoop" };
+
+        string? backupDir = null;
+        if (createBackup)
+        {
+            var timestamp = DateTime.Now.ToString("yyyyMMdd_HHmmss");
+            backupDir = Path.Combine(gamePath, $"_mods_backup_{timestamp}");
+        }
+
+        int removedFilesCount = 0;
+        int removedDirsCount = 0;
+
+        foreach (var fileName in modFileNames)
+        {
+            var filePath = Path.Combine(gamePath, fileName);
+            if (File.Exists(filePath))
+            {
+                try
+                {
+                    if (createBackup && !string.IsNullOrEmpty(backupDir))
+                    {
+                        Directory.CreateDirectory(backupDir);
+                        var targetBackup = Path.Combine(backupDir, fileName);
+                        File.Copy(filePath, targetBackup, true);
+                    }
+                    File.Delete(filePath);
+                    removedFilesCount++;
+                    messages.Add($"Выгружен файл: {fileName}");
+                }
+                catch (Exception ex)
+                {
+                    messages.Add($"Ошибка при выгрузке файла {fileName}: {ex.Message}");
+                }
+            }
+        }
+
+        foreach (var dirName in modDirectoryNames)
+        {
+            var dirPath = Path.Combine(gamePath, dirName);
+            if (Directory.Exists(dirPath))
+            {
+                try
+                {
+                    if (createBackup && !string.IsNullOrEmpty(backupDir))
+                    {
+                        var targetBackupDir = Path.Combine(backupDir, dirName);
+                        CopyDirectoryRecursive(dirPath, targetBackupDir);
+                    }
+                    Directory.Delete(dirPath, true);
+                    removedDirsCount++;
+                    messages.Add($"Выгружена папка: {dirName}/");
+                }
+                catch (Exception ex)
+                {
+                    messages.Add($"Ошибка при выгрузке папки {dirName}: {ex.Message}");
+                }
+            }
+        }
+
+        if (removedFilesCount == 0 && removedDirsCount == 0)
+        {
+            messages.Add("В папке игры не обнаружено установленных модов или плагинов. Игра уже чистая.");
+        }
+        else
+        {
+            if (createBackup && !string.IsNullOrEmpty(backupDir) && Directory.Exists(backupDir))
+            {
+                messages.Add($"Резервная копия выгруженных модов сохранена в папке: {Path.GetFileName(backupDir)}");
+            }
+            messages.Add($"Успешно выгружено: {removedFilesCount} файлов и {removedDirsCount} папок с модами. GTA V очищена!");
+        }
+
+        return messages;
+    }
+
+    private static void CopyDirectoryRecursive(string sourceDir, string targetDir)
+    {
+        Directory.CreateDirectory(targetDir);
+        foreach (var file in Directory.GetFiles(sourceDir))
+        {
+            File.Copy(file, Path.Combine(targetDir, Path.GetFileName(file)), true);
+        }
+        foreach (var subDir in Directory.GetDirectories(sourceDir))
+        {
+            CopyDirectoryRecursive(subDir, Path.Combine(targetDir, Path.GetFileName(subDir)));
+        }
     }
 
     public async System.Threading.Tasks.Task<List<ModUpdateInfo>> CheckOnlineUpdatesAsync()

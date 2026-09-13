@@ -1,0 +1,399 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>GTA 5 RageCoop Launcher вЂ” Instagram Reel Showcase</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800;900&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+  
+  <!-- React & Framer Motion via CDN -->
+  <script src="https://unpkg.com/react@18/umd/react.production.min.js" crossorigin></script>
+  <script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js" crossorigin></script>
+  <script src="https://unpkg.com/framer-motion@10.16.4/dist/framer-motion.js" crossorigin></script>
+  <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+
+  <style>
+    body {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      background: radial-gradient(circle at top center, #0b1329 0%, #030712 100%);
+      color: #f8fafc;
+      overflow-x: hidden;
+    }
+    .font-mono { font-family: 'JetBrains Mono', monospace; }
+    .glass-card {
+      background: rgba(15, 23, 42, 0.75);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+    }
+    ::-webkit-scrollbar { display: none; }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col items-center justify-center p-2 sm:p-6">
+
+  <div id="root"></div>
+
+  <script type="text/babel">
+    const { useState, useEffect } = React;
+    const { motion, AnimatePresence } = window.Motion || window.framerMotion;
+
+    const SCENES = [
+      {
+        id: 0,
+        title: "Р’Р·СЂС‹РІРЅРѕР№ РРЅС‚СЂРѕ-РҐСѓРє",
+        duration: 4000,
+        bg: "./assets/los_santos_cinematic.jpg",
+        content: (
+          <div className="flex flex-col items-center text-center px-6">
+            <motion.div
+              initial={{ scale: 0, rotate: -20 }}
+              animate={{ scale: 1, rotate: 0 }}
+              transition={{ type: "spring", stiffness: 260, damping: 20 }}
+              className="px-4 py-1.5 rounded-full bg-emerald-500/20 border border-emerald-400/40 text-emerald-300 font-extrabold text-xs tracking-widest uppercase mb-6 flex items-center gap-2 shadow-lg shadow-emerald-500/20"
+            >
+              <span className="w-2 h-2 rounded-full bg-emerald-400 animate-ping"></span>
+              РћР¤РР¦РРђР›Р¬РќР«Р™ Р Р•Р›РР— V2.0
+            </motion.div>
+
+            <motion.div
+              initial={{ y: 30, opacity: 0 }}
+              animate={{ y: 0, opacity: 1 }}
+              transition={{ delay: 0.2, duration: 0.6 }}
+              className="w-24 h-24 rounded-3xl bg-gradient-to-br from-emerald-400 via-teal-500 to-indigo-600 flex items-center justify-center font-black text-5xl text-white shadow-2xl shadow-emerald-500/40 mb-6 border border-white/20"
+            >
+              V
+            </motion.div>
+
+            <motion.h1
+              initial={{ y: 30, opacity: 0 }}
+              animate={{ y: 0, opacity: 1 }}
+              transition={{ delay: 0.3, duration: 0.6 }}
+              className="text-4xl sm:text-5xl font-black text-white tracking-tight leading-[1.1] mb-4 drop-shadow-2xl"
+            >
+              GTA 5 <br />
+              <span className="bg-clip-text text-transparent bg-gradient-to-r from-emerald-400 via-teal-200 to-cyan-400">
+                RAGECOOP
+              </span>
+            </motion.h1>
+
+            <motion.p
+              initial={{ y: 20, opacity: 0 }}
+              animate={{ y: 0, opacity: 1 }}
+              transition={{ delay: 0.5, duration: 0.6 }}
+              className="text-slate-300 text-sm sm:text-base font-semibold max-w-xs leading-relaxed drop-shadow"
+            >
+              РљРѕРѕРїРµСЂР°С‚РёРІРЅРѕРµ РїСЂРѕС…РѕР¶РґРµРЅРёРµ РјРёСЃСЃРёР№ Рё РѕС‚РєСЂС‹С‚С‹Р№ РјРёСЂ Р±РµР· Р±Р°РЅРѕРІ Рё РѕРіСЂР°РЅРёС‡РµРЅРёР№!
+            </motion.p>
+          </div>
+        )
+      },
+      {
+        id: 1,
+        title: "Windows 11 Fluent 2 & РђСЂС‚С‹",
+        duration: 4000,
+        bg: "./assets/los_santos_sunset.jpg",
+        content: (
+          <div className="flex flex-col items-center text-center px-4 w-full">
+            <motion.div
+              initial={{ scale: 0.8, opacity: 0 }}
+              animate={{ scale: 1, opacity: 1 }}
+              className="px-3.5 py-1 rounded-full bg-amber-500/20 border border-amber-400/30 text-amber-300 font-bold text-xs uppercase tracking-wider mb-4"
+            >
+              вњЁ РџР Р•РњРРђР›Р¬РќР«Р™ Р”РР—РђР™Рќ
+            </motion.div>
+
+            <h2 className="text-3xl font-black text-white mb-2">Windows 11 Mica Alt</h2>
+            <p className="text-xs text-slate-300 mb-6">РђРґР°РїС‚РёРІРЅС‹Р№ РёРЅС‚РµСЂС„РµР№СЃ Fluent Design 2</p>
+
+            <motion.div
+              initial={{ y: 40, opacity: 0 }}
+              animate={{ y: 0, opacity: 1 }}
+              transition={{ delay: 0.2 }}
+              className="w-full glass-card rounded-2xl p-4 text-left mb-3 shadow-xl"
+            >
+              <div className="text-[11px] font-bold text-emerald-400 uppercase tracking-wider mb-1">Р¤РѕРЅРѕРІС‹Рµ РІРёР·СѓР°Р»СЊРЅС‹Рµ С‚РµРјС‹</div>
+              <div className="text-sm font-extrabold text-white mb-3">6 Р°С‚РјРѕСЃС„РµСЂРЅС‹С… Р°СЂС‚РѕРІ Р›РѕСЃ-РЎР°РЅС‚РѕСЃР°</div>
+              
+              <div className="grid grid-cols-3 gap-2">
+                <div className="p-2 rounded-xl bg-white/10 border border-white/20 text-center text-[10px] font-bold">рџЊ… Р—Р°РєР°С‚</div>
+                <div className="p-2 rounded-xl bg-white/10 border border-white/20 text-center text-[10px] font-bold">рџЊѓ РќРµРѕРЅ</div>
+                <div className="p-2 rounded-xl bg-white/10 border border-white/20 text-center text-[10px] font-bold">рџЏ–пёЏ РџР»СЏР¶</div>
+              </div>
+            </motion.div>
+
+            <motion.div
+              initial={{ y: 40, opacity: 0 }}
+              animate={{ y: 0, opacity: 1 }}
+              transition={{ delay: 0.4 }}
+              className="w-full glass-card rounded-2xl p-4 text-left shadow-xl"
+            >
+              <div className="flex justify-between items-center mb-2">
+                <span className="text-xs font-bold text-slate-200">РРЅС‚РµРЅСЃРёРІРЅРѕСЃС‚СЊ Р·Р°С‚РµРјРЅРµРЅРёСЏ</span>
+                <span className="text-xs font-mono text-amber-400 font-bold">60%</span>
+              </div>
+              <div className="w-full h-2 rounded-full bg-slate-800 overflow-hidden">
+                <motion.div
+                  initial={{ width: "20%" }}
+                  animate={{ width: "60%" }}
+                  transition={{ duration: 1, ease: "easeOut" }}
+                  className="h-full bg-gradient-to-r from-amber-500 to-emerald-500 rounded-full"
+                />
+              </div>
+            </motion.div>
+          </div>
+        )
+      },
+      {
+        id: 2,
+        title: "РџРѕРґРєР»СЋС‡РµРЅРёРµ РІ 1 РєР»РёРє",
+        duration: 4000,
+        bg: "./assets/neon_night.jpg",
+        content: (
+          <div className="flex flex-col items-center text-center px-4 w-full">
+            <motion.div
+              initial={{ scale: 0.8, opacity: 0 }}
+              animate={{ scale: 1, opacity: 1 }}
+              className="px-3.5 py-1 rounded-full bg-cyan-500/20 border border-cyan-400/30 text-cyan-300 font-bold text-xs uppercase tracking-wider mb-4"
+            >
+              рџ”— DEEP LINK PROTOCOL
+            </motion.div>
+
+            <h2 className="text-3xl font-black text-white mb-2">Р—РѕРІРё РґСЂСѓРіР° РІ 1 РєР»РёРє!</h2>
+            <p className="text-xs text-slate-300 mb-6">РќРёРєР°РєРёС… СЂСѓС‡РЅС‹С… IP Рё СЃР»РѕР¶РЅС‹С… РЅР°СЃС‚СЂРѕРµРє</p>
+
+            <motion.div
+              initial={{ scale: 0.9, y: 20 }}
+              animate={{ scale: 1, y: 0 }}
+              className="w-full glass-card rounded-2xl p-5 text-left mb-4 border-cyan-500/30 shadow-2xl"
+            >
+              <div className="flex items-center gap-2 mb-3">
+                <span className="w-3 h-3 rounded-full bg-cyan-400 animate-pulse"></span>
+                <span className="text-xs font-mono text-cyan-300 font-bold">ragecoop://connect?ip=...</span>
+              </div>
+              <div className="text-sm font-semibold text-slate-200 mb-4">
+                Р”СЂСѓРі РїСЂРѕСЃС‚Рѕ РЅР°Р¶РёРјР°РµС‚ СЃСЃС‹Р»РєСѓ РІ Telegram РёР»Рё Discord вЂ” Р»Р°СѓРЅС‡РµСЂ СЃР°Рј РІСЃС‘ РЅР°СЃС‚СЂР°РёРІР°РµС‚ Рё Р·Р°РїСѓСЃРєР°РµС‚ GTA V!
+              </div>
+              <div className="px-4 py-2.5 rounded-xl bg-cyan-500 text-slate-950 font-black text-center text-xs tracking-wider uppercase shadow-lg shadow-cyan-500/30">
+                вњ“ РЎСЃС‹Р»РєР° СЃРєРѕРїРёСЂРѕРІР°РЅР°
+              </div>
+            </motion.div>
+          </div>
+        )
+      },
+      {
+        id: 3,
+        title: "Р’С€РёС‚С‹Рµ VPN Рё РЎРµС‚Рё",
+        duration: 4000,
+        bg: "./assets/cyber_pulse.jpg",
+        content: (
+          <div className="flex flex-col items-center text-center px-4 w-full">
+            <motion.div
+              initial={{ scale: 0.8, opacity: 0 }}
+              animate={{ scale: 1, opacity: 1 }}
+              className="px-3.5 py-1 rounded-full bg-purple-500/20 border border-purple-400/30 text-purple-300 font-bold text-xs uppercase tracking-wider mb-4"
+            >
+              рџ›ЎпёЏ Р‘Р•Р— Р‘Р›РћРљРР РћР’РћРљ Р Р›РђР“РћР’
+            </motion.div>
+
+            <h2 className="text-3xl font-black text-white mb-2">Р’С€РёС‚С‹Рµ VPN-РєР»РёРµРЅС‚С‹</h2>
+            <p className="text-xs text-slate-300 mb-6">РњРіРЅРѕРІРµРЅРЅР°СЏ СѓСЃС‚Р°РЅРѕРІРєР° РїСЂСЏРјРѕ РёР· Р»Р°СѓРЅС‡РµСЂР°</p>
+
+            <div className="grid grid-cols-2 gap-2.5 w-full">
+              {[
+                { name: "Radmin VPN", desc: "РЈСЃС‚Р°РЅРѕРІРєР° РІ 1 РєР»РёРє", icon: "рџџў" },
+                { name: "Playit.gg", desc: "РџСѓР±Р»РёС‡РЅС‹Р№ С‚СѓРЅРЅРµР»СЊ", icon: "вљЎ" },
+                { name: "WireGuard", desc: "Р’С‹СЃРѕРєР°СЏ СЃРєРѕСЂРѕСЃС‚СЊ", icon: "рџ”’" },
+                { name: "ZeroTier", desc: "P2P Mesh СЃРµС‚СЊ", icon: "рџЊђ" },
+              ].map((v, i) => (
+                <motion.div
+                  key={i}
+                  initial={{ opacity: 0, y: 20 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ delay: 0.1 * i }}
+                  className="glass-card p-3 rounded-xl text-left border-purple-500/20"
+                >
+                  <div className="text-base mb-1">{v.icon}</div>
+                  <div className="font-extrabold text-xs text-white">{v.name}</div>
+                  <div className="text-[10px] text-slate-400">{v.desc}</div>
+                </motion.div>
+              ))}
+            </div>
+          </div>
+        )
+      },
+      {
+        id: 4,
+        title: "РњРѕРґС‹ Рё РЎРєР°С‡Р°С‚СЊ",
+        duration: 4500,
+        bg: "./assets/del_perro_twilight.jpg",
+        content: (
+          <div className="flex flex-col items-center text-center px-4 w-full">
+            <motion.div
+              initial={{ scale: 0.8, opacity: 0 }}
+              animate={{ scale: 1, opacity: 1 }}
+              className="px-3.5 py-1 rounded-full bg-emerald-500/20 border border-emerald-400/30 text-emerald-300 font-bold text-xs uppercase tracking-wider mb-4"
+            >
+              рџ“¦ Р’РЎР• РњРћР”Р« РЈР–Р• Р’РќРЈРўР Р
+            </motion.div>
+
+            <h2 className="text-3xl font-black text-white mb-2">РЎРєР°С‡Р°Р№ Р±РµСЃРїР»Р°С‚РЅРѕ!</h2>
+            <p className="text-xs text-slate-300 mb-6">ScriptHookV вЂў RageCoop Client вЂў РЎРµСЂРІРµСЂ</p>
+
+            <motion.div
+              initial={{ scale: 0.95 }}
+              animate={{ scale: [1, 1.05, 1] }}
+              transition={{ repeat: Infinity, duration: 2 }}
+              className="w-full mb-6"
+            >
+              <a
+                href="https://github.com/santiyastudio-lgtm/gta5-ragecoop-launcher/releases"
+                target="_blank"
+                className="block w-full py-4 px-6 rounded-2xl bg-gradient-to-r from-emerald-500 via-teal-500 to-cyan-500 text-slate-950 font-black text-sm tracking-wider uppercase shadow-2xl shadow-emerald-500/50 hover:brightness-110 active:scale-95 transition-all"
+              >
+                вљЎ РЎРљРђР§РђРўР¬ Р”Р›РЇ WINDOWS
+              </a>
+            </motion.div>
+
+            <div className="glass-card rounded-xl p-3 w-full text-center">
+              <div className="text-[11px] font-mono text-slate-300">
+                github.com/santiyastudio-lgtm/gta5-ragecoop-launcher
+              </div>
+              <div className="text-[10px] text-emerald-400 font-bold mt-1">
+                Р’РµСЂСЃРёСЏ 2.0.0 вЂў Setup.exe Рё Portable ZIP
+              </div>
+            </div>
+          </div>
+        )
+      }
+    ];
+
+    function InstagramReel() {
+      const [currentScene, setCurrentScene] = useState(0);
+      const [isPlaying, setIsPlaying] = useState(true);
+
+      useEffect(() => {
+        if (!isPlaying) return;
+        const timer = setTimeout(() => {
+          setCurrentScene((prev) => (prev + 1) % SCENES.length);
+        }, SCENES[currentScene].duration);
+        return () => clearTimeout(timer);
+      }, [currentScene, isPlaying]);
+
+      return (
+        <div className="flex flex-col items-center">
+          <div className="flex items-center justify-between w-full max-w-[390px] mb-3 px-2">
+            <div className="flex items-center gap-2">
+              <span className="w-2.5 h-2.5 rounded-full bg-rose-500 animate-pulse"></span>
+              <span className="text-xs font-black tracking-widest text-slate-300 uppercase">Instagram Reels (9:16)</span>
+            </div>
+            <div className="flex items-center gap-2">
+              <button
+                onClick={() => setIsPlaying(!isPlaying)}
+                className="px-3 py-1 rounded-lg bg-white/10 hover:bg-white/20 border border-white/15 text-xs font-bold text-white transition-all"
+              >
+                {isPlaying ? "РџР°СѓР·Р° вЏё" : "РЎС‚Р°СЂС‚ в–¶"}
+              </button>
+            </div>
+          </div>
+
+          <div className="relative w-[360px] sm:w-[390px] h-[720px] sm:h-[780px] rounded-[48px] overflow-hidden border-[8px] border-slate-800 shadow-2xl shadow-indigo-950/60 flex flex-col justify-between bg-black select-none">
+            
+            <AnimatePresence mode="wait">
+              <motion.div
+                key={SCENES[currentScene].bg}
+                initial={{ opacity: 0, scale: 1.08 }}
+                animate={{ opacity: 1, scale: 1 }}
+                exit={{ opacity: 0 }}
+                transition={{ duration: 0.8 }}
+                className="absolute inset-0 z-0 bg-cover bg-center"
+                style={{ backgroundImage: `url(${SCENES[currentScene].bg})` }}
+              >
+                <div className="absolute inset-0 bg-gradient-to-b from-slate-950/85 via-slate-950/60 to-slate-950/95" />
+              </motion.div>
+            </AnimatePresence>
+
+            <div className="relative z-20 px-4 pt-4 flex gap-1.5">
+              {SCENES.map((scene, index) => (
+                <div key={index} className="flex-1 h-1 bg-white/20 rounded-full overflow-hidden">
+                  <motion.div
+                    className="h-full bg-white rounded-full"
+                    initial={{ width: "0%" }}
+                    animate={{
+                      width: index < currentScene ? "100%" : index === currentScene && isPlaying ? "100%" : index === currentScene && !isPlaying ? "50%" : "0%"
+                    }}
+                    transition={{
+                      duration: index === currentScene && isPlaying ? scene.duration / 1000 : 0.2,
+                      ease: "linear"
+                    }}
+                  />
+                </div>
+              ))}
+            </div>
+
+            <div className="relative z-20 px-5 pt-3 flex items-center justify-between">
+              <div className="flex items-center gap-2.5">
+                <div className="w-8 h-8 rounded-full bg-gradient-to-tr from-emerald-500 to-indigo-600 flex items-center justify-center font-black text-xs text-white border border-white/20 shadow">
+                  V
+                </div>
+                <div>
+                  <div className="text-xs font-extrabold text-white flex items-center gap-1.5">
+                    gta5.ragecoop <span className="text-[10px] text-emerald-400">вњ“</span>
+                  </div>
+                  <div className="text-[10px] text-slate-300 font-medium">Р РµРєР»Р°РјРЅС‹Р№ СЂРѕР»РёРє</div>
+                </div>
+              </div>
+
+              <div className="px-2.5 py-1 rounded-full bg-black/40 backdrop-blur-md border border-white/10 text-[10px] font-bold text-slate-200">
+                {currentScene + 1} / {SCENES.length}
+              </div>
+            </div>
+
+            <div className="relative z-20 flex-1 flex items-center justify-center py-6">
+              <AnimatePresence mode="wait">
+                <motion.div
+                  key={currentScene}
+                  initial={{ opacity: 0, y: 30, scale: 0.95 }}
+                  animate={{ opacity: 1, y: 0, scale: 1 }}
+                  exit={{ opacity: 0, y: -30, scale: 0.95 }}
+                  transition={{ type: "spring", stiffness: 300, damping: 26 }}
+                  className="w-full flex justify-center"
+                >
+                  {SCENES[currentScene].content}
+                </motion.div>
+              </AnimatePresence>
+            </div>
+
+            <div className="relative z-20 px-5 pb-6 flex items-center justify-between">
+              <div className="flex items-center gap-2">
+                <div className="w-6 h-6 rounded-full bg-emerald-500/20 border border-emerald-400/40 flex items-center justify-center text-[10px]">
+                  вљЎ
+                </div>
+                <span className="text-[11px] font-extrabold text-slate-200">C# .NET 8 вЂў WinUI 3</span>
+              </div>
+
+              <div className="flex items-center gap-1.5">
+                {SCENES.map((_, i) => (
+                  <button
+                    key={i}
+                    onClick={() => setCurrentScene(i)}
+                    className={`w-2 h-2 rounded-full transition-all ${
+                      i === currentScene ? "w-5 bg-emerald-400 shadow-sm shadow-emerald-400" : "bg-white/30 hover:bg-white/60"
+                    }`}
+                  />
+                ))}
+              </div>
+            </div>
+          </div>
+        </div>
+      );
+    }
+
+    ReactDOM.createRoot(document.getElementById('root')).render(<InstagramReel />);
+  </script>
+</body>
+</html>

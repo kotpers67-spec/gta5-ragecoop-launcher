@@ -82,7 +82,28 @@ public partial class ModsViewModel : ObservableObject
         }
 
         RefreshComponents();
-        StatusMessage = "Базовые встроенные моды успешно установлены!";
+        StatusMessage = "Базовые встроенные моды успешно установлены в GTA V!";
+    }
+
+    [RelayCommand]
+    private void UnloadAllMods()
+    {
+        if (!_gameService.IsValidGamePath(GamePath))
+        {
+            StatusMessage = "Сначала выберите корректную папку GTA V с GTA5.exe.";
+            _logger.Log(StatusMessage, "WARN");
+            return;
+        }
+
+        _logger.Log("Выгрузка и очистка всех модов, плагинов и скриптов из GTA V...");
+        var msgs = _modService.UnloadAllModsFromGame(GamePath, createBackup: true);
+        foreach (var msg in msgs)
+        {
+            _logger.Log(msg);
+        }
+
+        RefreshComponents();
+        StatusMessage = "Все моды, плагины и скрипты успешно выгружены из GTA V. Игра возвращена в чистый исходный вид!";
     }
 
     [RelayCommand]

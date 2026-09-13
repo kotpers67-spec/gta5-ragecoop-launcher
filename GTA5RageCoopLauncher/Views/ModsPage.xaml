@@ -48,36 +48,59 @@
                     </Grid>
 
                     <Grid ColumnSpacing="8" RowSpacing="8">
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="Auto"/>
+                        </Grid.RowDefinitions>
                         <Grid.ColumnDefinitions>
                             <ColumnDefinition Width="*"/>
                             <ColumnDefinition Width="*"/>
-                            <ColumnDefinition Width="*"/>
-                            <ColumnDefinition Width="Auto"/>
                         </Grid.ColumnDefinitions>
-                        <Button Grid.Column="0" Command="{x:Bind ViewModel.InstallEmbeddedModsCommand}"
-                                Style="{StaticResource AccentButtonStyle}" HorizontalAlignment="Stretch" Height="38">
+
+                        <!-- Row 0: Primary Mod Operations -->
+                        <Button Grid.Row="0" Grid.Column="0" Command="{x:Bind ViewModel.InstallEmbeddedModsCommand}"
+                                Style="{StaticResource AccentButtonStyle}" HorizontalAlignment="Stretch" MinHeight="38"
+                                ToolTipService.ToolTip="Установить полный рабочий пакет модов: Script Hook V, ScriptHookVDotNet, RageCoop и скрипты">
                             <StackPanel Orientation="Horizontal" Spacing="8">
                                 <FontIcon Glyph="&#xE896;"/>
-                                <TextBlock Text="Установить базовые моды" TextTrimming="CharacterEllipsis"/>
+                                <TextBlock Text="Вгрузить все моды в игру" TextTrimming="CharacterEllipsis"/>
                             </StackPanel>
                         </Button>
-                        <Button Grid.Column="1" Command="{x:Bind ViewModel.ResetToFactoryDefaultsCommand}"
-                                HorizontalAlignment="Stretch" Height="38" ToolTipService.ToolTip="Восстановить исходные файлы и очистить скрипты">
+
+                        <Button Grid.Row="0" Grid.Column="1" Command="{x:Bind ViewModel.UnloadAllModsCommand}"
+                                HorizontalAlignment="Stretch" MinHeight="38"
+                                ToolTipService.ToolTip="Полностью очистить папку игры от всех модов, плагинов, .asi и папки scripts для GTA Online">
+                            <StackPanel Orientation="Horizontal" Spacing="8">
+                                <FontIcon Glyph="&#xE74D;" Foreground="#EF4444"/>
+                                <TextBlock Text="Выгрузить все моды из игры" TextTrimming="CharacterEllipsis" FontWeight="SemiBold"/>
+                            </StackPanel>
+                        </Button>
+
+                        <!-- Row 1: Maintenance & Updates -->
+                        <Button Grid.Row="1" Grid.Column="0" Command="{x:Bind ViewModel.ResetToFactoryDefaultsCommand}"
+                                HorizontalAlignment="Stretch" MinHeight="38" ToolTipService.ToolTip="Сбросить настройки к чистым исходным значениям">
                             <StackPanel Orientation="Horizontal" Spacing="8">
                                 <FontIcon Glyph="&#xE777;"/>
-                                <TextBlock Text="Сбросить моды до заводских" TextTrimming="CharacterEllipsis"/>
+                                <TextBlock Text="Сбросить до заводских" TextTrimming="CharacterEllipsis"/>
                             </StackPanel>
                         </Button>
-                        <Button Grid.Column="2" Command="{x:Bind ViewModel.CheckOnlineUpdatesCommand}"
-                                HorizontalAlignment="Stretch" Height="38" ToolTipService.ToolTip="Проверить GitHub Releases на наличие новых версий">
-                            <StackPanel Orientation="Horizontal" Spacing="8">
-                                <FontIcon Glyph="&#xE753;"/>
-                                <TextBlock Text="Проверить обновления онлайн" TextTrimming="CharacterEllipsis"/>
-                            </StackPanel>
-                        </Button>
-                        <Button Grid.Column="3" Command="{x:Bind ViewModel.RefreshComponentsCommand}" Height="38" ToolTipService.ToolTip="Перепроверить файлы в папке">
-                            <FontIcon Glyph="&#xE72C;"/>
-                        </Button>
+
+                        <Grid Grid.Row="1" Grid.Column="1" ColumnSpacing="8">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="Auto"/>
+                            </Grid.ColumnDefinitions>
+                            <Button Grid.Column="0" Command="{x:Bind ViewModel.CheckOnlineUpdatesCommand}"
+                                    HorizontalAlignment="Stretch" MinHeight="38" ToolTipService.ToolTip="Проверить GitHub Releases на наличие новых версий">
+                                <StackPanel Orientation="Horizontal" Spacing="8">
+                                    <FontIcon Glyph="&#xE753;"/>
+                                    <TextBlock Text="Проверить обновления онлайн" TextTrimming="CharacterEllipsis"/>
+                                </StackPanel>
+                            </Button>
+                            <Button Grid.Column="1" Command="{x:Bind ViewModel.RefreshComponentsCommand}" MinHeight="38" ToolTipService.ToolTip="Перепроверить файлы в папке игры">
+                                <FontIcon Glyph="&#xE72C;"/>
+                            </Button>
+                        </Grid>
                     </Grid>
                 </StackPanel>
             </Border>
