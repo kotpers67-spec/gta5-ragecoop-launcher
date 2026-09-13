@@ -1,4 +1,4 @@
-﻿<Page
+<Page
     x:Class="GTA5RageCoopLauncher.MainPage"
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
@@ -17,6 +17,9 @@
     </Page.Resources>
 
     <Grid>
+        <!-- Subtle dark scrim overlay ensuring consistent WCAG 2.1 AA readability across dynamic backdrops -->
+        <Border Background="#660A0E17" IsHitTestVisible="False" />
+
         <!-- 1. SIDEBAR MODE (NavigationView) -->
         <NavigationView x:Name="NavView"
                         Visibility="{x:Bind ViewModel.IsSidebarVisible, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}"

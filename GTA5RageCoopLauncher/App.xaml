@@ -17,10 +17,10 @@
             <converters:BoolToPlayStopGlyphConverter x:Key="BoolToPlayStopGlyphConverter" />
             <converters:BoolToStartStopTextConverter x:Key="BoolToStartStopTextConverter" />
 
-            <!-- Card Style -->
+            <!-- Card Style (WCAG 2.1 AA High-Opacity Backing) -->
             <Style x:Key="ModernCardStyle" TargetType="Border">
-                <Setter Property="Background" Value="{ThemeResource CardBackgroundFillColorDefaultBrush}" />
-                <Setter Property="BorderBrush" Value="{ThemeResource CardStrokeColorDefaultBrush}" />
+                <Setter Property="Background" Value="#EE111827" />
+                <Setter Property="BorderBrush" Value="#33384B" />
                 <Setter Property="BorderThickness" Value="1" />
                 <Setter Property="CornerRadius" Value="8" />
                 <Setter Property="Padding" Value="16" />

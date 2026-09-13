@@ -18,6 +18,16 @@
             <RowDefinition Height="*" />
         </Grid.RowDefinitions>
 
+        <!-- Dynamic Background Layer Container -->
+        <Grid Grid.RowSpan="2">
+            <Border x:Name="MinimalBackgroundBorder" Background="#0A0E17" Visibility="Collapsed" />
+            <Grid x:Name="CinematicBackgroundGrid" Visibility="Collapsed">
+                <Image Source="ms-appx:///github_banner.jpg" Stretch="UniformToFill" />
+                <Border Background="#D00B0E14" />
+            </Grid>
+            <Canvas x:Name="NeonPulseCanvas" Background="#0A0E17" Visibility="Collapsed" HorizontalAlignment="Stretch" VerticalAlignment="Stretch" />
+        </Grid>
+
         <Grid x:Name="AppTitleBar" Height="32" VerticalAlignment="Top">
             <TextBlock Text="GTA V RAGECOOP Launcher"
                        VerticalAlignment="Center"

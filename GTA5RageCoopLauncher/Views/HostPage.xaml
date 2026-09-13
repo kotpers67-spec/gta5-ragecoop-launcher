@@ -20,7 +20,8 @@
                 <StackPanel Grid.Column="0" Spacing="4">
                     <TextBlock Text="Сценарий Хоста" Style="{ThemeResource TitleTextBlockStyle}" FontWeight="SemiBold"/>
                     <TextBlock Text="Запуск локального или VPN-сервера и передача адреса для подключения друзьям" 
-                               Style="{ThemeResource BodyTextBlockStyle}" Foreground="{ThemeResource TextFillColorSecondaryBrush}"/>
+                               Style="{ThemeResource BodyTextBlockStyle}" Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                               TextWrapping="Wrap"/>
                 </StackPanel>
                 <Border Grid.Column="1" VerticalAlignment="Center" CornerRadius="8" Padding="12,6"
                         Background="{ThemeResource LayerFillColorDefaultBrush}" BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}" BorderThickness="1">
@@ -49,7 +50,7 @@
                         <FontIcon Grid.Column="0" Glyph="&#xE7FC;" FontSize="20" Margin="0,0,12,0" Foreground="{ThemeResource AccentTextFillColorPrimaryBrush}"/>
                         <StackPanel Grid.Column="1">
                             <TextBlock Text="Папка установки GTA V" FontWeight="SemiBold" FontSize="15"/>
-                            <TextBlock Text="Каталог игры, содержащий PlayGTAV.exe или GTA5.exe" Foreground="{ThemeResource TextFillColorSecondaryBrush}" FontSize="12"/>
+                            <TextBlock Text="Каталог игры, содержащий PlayGTAV.exe или GTA5.exe" Foreground="{ThemeResource TextFillColorSecondaryBrush}" FontSize="12" TextWrapping="Wrap"/>
                         </StackPanel>
                         <Button Grid.Column="2" Content="Обзор..." Click="BrowseGameFolder_Click"/>
                     </Grid>
@@ -69,7 +70,7 @@
                         <FontIcon Grid.Column="0" Glyph="&#xE8B9;" FontSize="20" Margin="0,0,12,0" Foreground="{ThemeResource AccentTextFillColorPrimaryBrush}"/>
                         <StackPanel Grid.Column="1">
                             <TextBlock Text="Управление Сервером" FontWeight="SemiBold" FontSize="15"/>
-                            <TextBlock Text="RageCoop.Server.exe (порт по умолчанию 4499 UDP)" Foreground="{ThemeResource TextFillColorSecondaryBrush}" FontSize="12"/>
+                            <TextBlock Text="RageCoop.Server.exe (порт по умолчанию 4499 UDP)" Foreground="{ThemeResource TextFillColorSecondaryBrush}" FontSize="12" TextWrapping="Wrap"/>
                         </StackPanel>
                         <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="8">
                             <TextBlock Text="Порт:" VerticalAlignment="Center" Foreground="{ThemeResource TextFillColorSecondaryBrush}"/>

@@ -14,7 +14,8 @@
             <StackPanel Spacing="4">
                 <TextBlock Text="GTA5 RAGECOOP — Единый Дашборд" Style="{ThemeResource TitleTextBlockStyle}" FontWeight="SemiBold"/>
                 <TextBlock Text="Быстрое переключение между хостингом и подключением к игре из единого центра управления" 
-                           Style="{ThemeResource BodyTextBlockStyle}" Foreground="{ThemeResource TextFillColorSecondaryBrush}"/>
+                           Style="{ThemeResource BodyTextBlockStyle}" Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                           TextWrapping="Wrap"/>
             </StackPanel>
 
             <!-- 2-Column Responsive Grid -->
@@ -43,7 +44,7 @@
                             </Border>
                         </Grid>
 
-                        <TextBlock Text="Запустите сервер и передайте сгенерированный адрес друзьям:" Foreground="{ThemeResource TextFillColorSecondaryBrush}" FontSize="12"/>
+                        <TextBlock Text="Запустите сервер и передайте сгенерированный адрес друзьям:" Foreground="{ThemeResource TextFillColorSecondaryBrush}" FontSize="12" TextWrapping="Wrap"/>
 
                         <!-- Start / Stop Button -->
                         <Button Command="{x:Bind HostVm.ToggleServerCommand}"
@@ -90,7 +91,7 @@
                             <TextBlock Grid.Column="1" Text="Я Игрок (Подключение)" FontWeight="SemiBold" FontSize="16" VerticalAlignment="Center"/>
                         </Grid>
 
-                        <TextBlock Text="Введите адрес, который дал хост, для моментального входа в игру:" Foreground="{ThemeResource TextFillColorSecondaryBrush}" FontSize="12"/>
+                        <TextBlock Text="Введите адрес, который дал хост, для моментального входа в игру:" Foreground="{ThemeResource TextFillColorSecondaryBrush}" FontSize="12" TextWrapping="Wrap"/>
 
                         <!-- Target address input -->
                         <StackPanel Spacing="6">
@@ -109,7 +110,7 @@
                         </Button>
 
                         <TextBlock Text="Лаунчер запишет конфиг и запустит GTA V. В игре нажмите F9/F12." 
-                                   Foreground="{ThemeResource TextFillColorTertiaryBrush}" FontSize="12"/>
+                                   Foreground="{ThemeResource TextFillColorTertiaryBrush}" FontSize="12" TextWrapping="Wrap"/>
                     </StackPanel>
                 </Border>
             </Grid>

@@ -20,7 +20,8 @@
                 <StackPanel Grid.Column="0" Spacing="4">
                     <TextBlock Text="Управление Модами и Загрузчиками" Style="{ThemeResource TitleTextBlockStyle}" FontWeight="SemiBold"/>
                     <TextBlock Text="Встроенные базовые моды, сброс к заводским настройкам и проверка онлайн обновлений" 
-                               Style="{ThemeResource BodyTextBlockStyle}" Foreground="{ThemeResource TextFillColorSecondaryBrush}"/>
+                               Style="{ThemeResource BodyTextBlockStyle}" Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                               TextWrapping="Wrap"/>
                 </StackPanel>
             </Grid>
 
@@ -120,7 +121,7 @@
                     <FontIcon Glyph="&#xE898;" FontSize="28" Foreground="{ThemeResource AccentTextFillColorPrimaryBrush}"/>
                     <TextBlock Text="Перетащите ZIP-архив мода сюда (Drag &amp; Drop)" FontWeight="SemiBold" FontSize="15" HorizontalAlignment="Center"/>
                     <TextBlock Text="Поддерживаются ScriptHookV.zip, ScriptHookVDotNet.zip, RageCoop.Client.zip, RageCoop.Server.zip" 
-                               Foreground="{ThemeResource TextFillColorSecondaryBrush}" FontSize="12" HorizontalAlignment="Center"/>
+                               Foreground="{ThemeResource TextFillColorSecondaryBrush}" FontSize="12" HorizontalAlignment="Center" TextWrapping="Wrap"/>
                 </StackPanel>
             </Border>
 

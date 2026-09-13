@@ -1,4 +1,4 @@
-﻿using System.Collections.Generic;
+using System.Collections.Generic;
 using System.IO;
 using System.Text.Json;
 using System.Text.Json.Serialization;
@@ -13,6 +13,14 @@ public class LauncherConfig
     public string SelectedGamePath { get; set; } = "";
     public NavigationStyle NavigationStyle { get; set; } = NavigationStyle.Sidebar;
     public string Theme { get; set; } = "Dark";
+    public BackgroundEffectType BackgroundEffect { get; set; } = BackgroundEffectType.Mica;
+
+    public string InGameMenuKey { get; set; } = "F9";
+    public bool InGameFlipMenu { get; set; } = false;
+    public string InGameThemePreset { get; set; } = "Default";
+    public string InGameAccentColor { get; set; } = "#00FFCC";
+    public double InGameBackgroundOpacity { get; set; } = 0.85;
+    public string InGameFontSize { get; set; } = "Medium";
 
     public List<string> GameExeCandidates { get; set; } = new()
     {

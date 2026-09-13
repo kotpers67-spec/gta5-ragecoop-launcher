@@ -17,7 +17,10 @@ public interface IModService
     bool IsRageCoopServerInstalled(string appRoot);
     string NormalizeAddress(string raw);
     string? FindClientSettings(string gamePath);
+    InGameMenuSettings ReadInGameMenuSettings(string gamePath);
+    string? UpdateInGameMenuSettings(string gamePath, InGameMenuSettings menuSettings);
     string? UpdateClientSettings(string gamePath, string address);
+    string? UpdateClientSettings(string gamePath, string address, InGameMenuSettings? menuSettings);
     int ReadServerPort(string serverSettingsPath, int defaultPort = 4499);
     List<string> InstallModLoadersFromAdjacentZips(string gamePath, string searchDir);
     List<string> InstallRageCoopFromAdjacentZips(string gamePath, string appRoot, string searchDir);
@@ -253,7 +256,131 @@ public class ModService : IModService
         return Path.Combine(gamePath, ClientSettingsCandidates[1]);
     }
 
+    public InGameMenuSettings ReadInGameMenuSettings(string gamePath)
+    {
+        var settings = new InGameMenuSettings();
+        var settingsPath = FindClientSettings(gamePath);
+        if (string.IsNullOrEmpty(settingsPath) || !File.Exists(settingsPath))
+        {
+            return settings;
+        }
+
+        try
+        {
+            var doc = XDocument.Load(settingsPath);
+            var root = doc.Root;
+            if (root == null) return settings;
+
+            var menuKey = root.Elements().FirstOrDefault(e => string.Equals(e.Name.LocalName, "MenuKey", StringComparison.OrdinalIgnoreCase))?.Value;
+            if (!string.IsNullOrWhiteSpace(menuKey))
+            {
+                settings.MenuKey = menuKey.Trim();
+            }
+
+            var flipMenu = root.Elements().FirstOrDefault(e => string.Equals(e.Name.LocalName, "FlipMenu", StringComparison.OrdinalIgnoreCase))?.Value;
+            if (!string.IsNullOrWhiteSpace(flipMenu) && bool.TryParse(flipMenu.Trim(), out var flip))
+            {
+                settings.FlipMenu = flip;
+            }
+
+            var themePreset = root.Elements().FirstOrDefault(e => string.Equals(e.Name.LocalName, "ThemePreset", StringComparison.OrdinalIgnoreCase))?.Value;
+            if (!string.IsNullOrWhiteSpace(themePreset))
+            {
+                settings.ThemePreset = themePreset.Trim();
+            }
+
+            var accentColor = root.Elements().FirstOrDefault(e => string.Equals(e.Name.LocalName, "MenuAccentColor", StringComparison.OrdinalIgnoreCase) || string.Equals(e.Name.LocalName, "AccentColor", StringComparison.OrdinalIgnoreCase))?.Value;
+            if (!string.IsNullOrWhiteSpace(accentColor))
+            {
+                settings.AccentColor = accentColor.Trim();
+            }
+
+            var opacityStr = root.Elements().FirstOrDefault(e => string.Equals(e.Name.LocalName, "MenuBackgroundOpacity", StringComparison.OrdinalIgnoreCase) || string.Equals(e.Name.LocalName, "BackgroundOpacity", StringComparison.OrdinalIgnoreCase))?.Value;
+            if (!string.IsNullOrWhiteSpace(opacityStr) && double.TryParse(opacityStr.Trim(), System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out var opacity))
+            {
+                settings.BackgroundOpacity = opacity;
+            }
+
+            var fontSize = root.Elements().FirstOrDefault(e => string.Equals(e.Name.LocalName, "MenuFontSize", StringComparison.OrdinalIgnoreCase) || string.Equals(e.Name.LocalName, "FontSize", StringComparison.OrdinalIgnoreCase))?.Value;
+            if (!string.IsNullOrWhiteSpace(fontSize))
+            {
+                settings.FontSize = fontSize.Trim();
+            }
+        }
+        catch
+        {
+            // Fallback to default
+        }
+
+        return settings;
+    }
+
+    public string? UpdateInGameMenuSettings(string gamePath, InGameMenuSettings menuSettings)
+    {
+        var settingsPath = FindClientSettings(gamePath) ?? Path.Combine(gamePath, ClientSettingsCandidates[1]);
+
+        var dir = Path.GetDirectoryName(settingsPath);
+        if (!string.IsNullOrEmpty(dir) && !Directory.Exists(dir))
+        {
+            Directory.CreateDirectory(dir);
+        }
+
+        string? backupPath = null;
+        if (File.Exists(settingsPath))
+        {
+            var stamp = DateTime.Now.ToString("yyyyMMdd-HHmmss");
+            backupPath = $"{settingsPath}.{stamp}.bak";
+            File.Copy(settingsPath, backupPath, true);
+
+            try
+            {
+                var doc = XDocument.Load(settingsPath);
+                var root = doc.Root;
+                if (root != null)
+                {
+                    ApplyMenuSettingsToXml(root, menuSettings);
+                    doc.Save(settingsPath);
+                    return backupPath;
+                }
+            }
+            catch
+            {
+                // Re-create default if corrupted
+            }
+        }
+
+        // Create fresh default XML
+        var newDoc = new XDocument(
+            new XElement("Settings",
+                new XElement("DataDirectory", @"scripts\RageCoop\Data"),
+                new XElement("DisableAlternatePause", "true"),
+                new XElement("DisableTraffic", "false"),
+                new XElement("FlipMenu", menuSettings.FlipMenu ? "true" : "false"),
+                new XElement("LastServerAddress", "127.0.0.1:4499"),
+                new XElement("LogLevel", "2"),
+                new XElement("MenuKey", menuSettings.MenuKey ?? "F9"),
+                new XElement("PassengerKey", "G"),
+                new XElement("Password", ""),
+                new XElement("Username", ""),
+                new XElement("Voice", "false"),
+                new XElement("WorldPedSoftLimit", "80"),
+                new XElement("WorldVehicleSoftLimit", "60"),
+                new XElement("ThemePreset", menuSettings.ThemePreset ?? "Default"),
+                new XElement("MenuAccentColor", menuSettings.AccentColor ?? "#00FFCC"),
+                new XElement("MenuBackgroundOpacity", menuSettings.BackgroundOpacity.ToString(System.Globalization.CultureInfo.InvariantCulture)),
+                new XElement("MenuFontSize", menuSettings.FontSize ?? "Medium")
+            )
+        );
+        newDoc.Save(settingsPath);
+        return backupPath;
+    }
+
     public string? UpdateClientSettings(string gamePath, string address)
+    {
+        return UpdateClientSettings(gamePath, address, null);
+    }
+
+    public string? UpdateClientSettings(string gamePath, string address, InGameMenuSettings? menuSettings)
     {
         address = NormalizeAddress(address);
         var settingsPath = FindClientSettings(gamePath) ?? Path.Combine(gamePath, ClientSettingsCandidates[1]);
@@ -277,13 +404,11 @@ public class ModService : IModService
                 var root = doc.Root;
                 if (root != null)
                 {
-                    var target = root.Element("LastServerAddress");
-                    if (target == null)
+                    SetOrAddElement(root, "LastServerAddress", address);
+                    if (menuSettings != null)
                     {
-                        target = new XElement("LastServerAddress");
-                        root.Add(target);
+                        ApplyMenuSettingsToXml(root, menuSettings);
                     }
-                    target.Value = address;
                     doc.Save(settingsPath);
                     return backupPath;
                 }
@@ -300,21 +425,47 @@ public class ModService : IModService
                 new XElement("DataDirectory", @"scripts\RageCoop\Data"),
                 new XElement("DisableAlternatePause", "true"),
                 new XElement("DisableTraffic", "false"),
-                new XElement("FlipMenu", "false"),
+                new XElement("FlipMenu", menuSettings?.FlipMenu == true ? "true" : "false"),
                 new XElement("LastServerAddress", address),
                 new XElement("LogLevel", "2"),
-                new XElement("MenuKey", "F9"),
+                new XElement("MenuKey", menuSettings?.MenuKey ?? "F9"),
                 new XElement("PassengerKey", "G"),
                 new XElement("Password", ""),
                 new XElement("Username", ""),
                 new XElement("Voice", "false"),
                 new XElement("WorldPedSoftLimit", "80"),
-                new XElement("WorldVehicleSoftLimit", "60")
+                new XElement("WorldVehicleSoftLimit", "60"),
+                new XElement("ThemePreset", menuSettings?.ThemePreset ?? "Default"),
+                new XElement("MenuAccentColor", menuSettings?.AccentColor ?? "#00FFCC"),
+                new XElement("MenuBackgroundOpacity", (menuSettings?.BackgroundOpacity ?? 0.85).ToString(System.Globalization.CultureInfo.InvariantCulture)),
+                new XElement("MenuFontSize", menuSettings?.FontSize ?? "Medium")
             )
         );
         newDoc.Save(settingsPath);
         return backupPath;
     }
+
+    private static void SetOrAddElement(XElement root, string elementName, string value)
+    {
+        var target = root.Elements().FirstOrDefault(e => string.Equals(e.Name.LocalName, elementName, StringComparison.OrdinalIgnoreCase));
+        if (target == null)
+        {
+            target = new XElement(elementName);
+            root.Add(target);
+        }
+        target.Value = value;
+    }
+
+    private static void ApplyMenuSettingsToXml(XElement root, InGameMenuSettings menuSettings)
+    {
+        SetOrAddElement(root, "MenuKey", menuSettings.MenuKey ?? "F9");
+        SetOrAddElement(root, "FlipMenu", menuSettings.FlipMenu ? "true" : "false");
+        SetOrAddElement(root, "ThemePreset", menuSettings.ThemePreset ?? "Default");
+        SetOrAddElement(root, "MenuAccentColor", menuSettings.AccentColor ?? "#00FFCC");
+        SetOrAddElement(root, "MenuBackgroundOpacity", menuSettings.BackgroundOpacity.ToString(System.Globalization.CultureInfo.InvariantCulture));
+        SetOrAddElement(root, "MenuFontSize", menuSettings.FontSize ?? "Medium");
+    }
+
 
     public int ReadServerPort(string serverSettingsPath, int defaultPort = 4499)
     {
@@ -596,7 +747,11 @@ public class ModService : IModService
                     new XElement("Username", ""),
                     new XElement("Voice", "false"),
                     new XElement("WorldPedSoftLimit", "80"),
-                    new XElement("WorldVehicleSoftLimit", "60")
+                    new XElement("WorldVehicleSoftLimit", "60"),
+                    new XElement("ThemePreset", "Default"),
+                    new XElement("MenuAccentColor", "#00FFCC"),
+                    new XElement("MenuBackgroundOpacity", "0.85"),
+                    new XElement("MenuFontSize", "Medium")
                 )
             );
             freshDoc.Save(settingsPath);

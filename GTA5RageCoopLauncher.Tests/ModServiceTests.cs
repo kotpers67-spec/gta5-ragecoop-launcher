@@ -1,6 +1,7 @@
 using System;
 using System.IO;
 using System.Xml.Linq;
+using GTA5RageCoopLauncher.Models;
 using GTA5RageCoopLauncher.Services;
 using Xunit;
 
@@ -148,5 +149,279 @@ public class ModServiceTests
         Assert.Contains(vpns, v => v.Id == "wireguard");
         Assert.Contains(vpns, v => v.Id == "zerotier");
         Assert.Contains(vpns, v => v.Id == "tailscale");
+    }
+
+    [Fact]
+    public void ReadInGameMenuSettings_NoXmlExists_ReturnsDefaults()
+    {
+        var tmp = Path.Combine(Path.GetTempPath(), Guid.NewGuid().ToString());
+        Directory.CreateDirectory(tmp);
+        try
+        {
+            var settings = _modService.ReadInGameMenuSettings(tmp);
+            Assert.NotNull(settings);
+            Assert.Equal("F9", settings.MenuKey);
+            Assert.False(settings.FlipMenu);
+            Assert.Equal("Default", settings.ThemePreset);
+            Assert.Equal("#00FFCC", settings.AccentColor);
+            Assert.Equal(0.85, settings.BackgroundOpacity);
+            Assert.Equal("Medium", settings.FontSize);
+        }
+        finally
+        {
+            Directory.Delete(tmp, true);
+        }
+    }
+
+    [Fact]
+    public void ReadInGameMenuSettings_ExistingXml_ReadsAllElementsCorrectly()
+    {
+        var tmp = Path.Combine(Path.GetTempPath(), Guid.NewGuid().ToString());
+        Directory.CreateDirectory(tmp);
+        try
+        {
+            var dataDir = Path.Combine(tmp, "scripts", "RageCoop", "Data");
+            Directory.CreateDirectory(dataDir);
+            var settingsPath = Path.Combine(dataDir, "RageCoop.Client.Settings.xml");
+
+            var doc = new XDocument(
+                new XElement("Settings",
+                    new XElement("MenuKey", "F11"),
+                    new XElement("FlipMenu", "true"),
+                    new XElement("ThemePreset", "Cyberpunk"),
+                    new XElement("MenuAccentColor", "#FF0055"),
+                    new XElement("MenuBackgroundOpacity", "0.65"),
+                    new XElement("MenuFontSize", "Large"),
+                    new XElement("Username", "TestUser")
+                )
+            );
+            doc.Save(settingsPath);
+
+            var settings = _modService.ReadInGameMenuSettings(tmp);
+            Assert.NotNull(settings);
+            Assert.Equal("F11", settings.MenuKey);
+            Assert.True(settings.FlipMenu);
+            Assert.Equal("Cyberpunk", settings.ThemePreset);
+            Assert.Equal("#FF0055", settings.AccentColor);
+            Assert.Equal(0.65, settings.BackgroundOpacity);
+            Assert.Equal("Large", settings.FontSize);
+        }
+        finally
+        {
+            Directory.Delete(tmp, true);
+        }
+    }
+
+    [Fact]
+    public void UpdateInGameMenuSettings_UpdatesElementsAndCreatesBackup()
+    {
+        var tmp = Path.Combine(Path.GetTempPath(), Guid.NewGuid().ToString());
+        Directory.CreateDirectory(tmp);
+        try
+        {
+            var dataDir = Path.Combine(tmp, "scripts", "RageCoop", "Data");
+            Directory.CreateDirectory(dataDir);
+            var settingsPath = Path.Combine(dataDir, "RageCoop.Client.Settings.xml");
+
+            var initialDoc = new XDocument(
+                new XElement("Settings",
+                    new XElement("MenuKey", "F9"),
+                    new XElement("FlipMenu", "false"),
+                    new XElement("ThemePreset", "Default"),
+                    new XElement("MenuAccentColor", "#00FFCC"),
+                    new XElement("MenuBackgroundOpacity", "0.85"),
+                    new XElement("MenuFontSize", "Medium")
+                )
+            );
+            initialDoc.Save(settingsPath);
+
+            var updateSettings = new InGameMenuSettings
+            {
+                MenuKey = "F12",
+                FlipMenu = true,
+                ThemePreset = "DarkVibe",
+                AccentColor = "#112233",
+                BackgroundOpacity = 0.90,
+                FontSize = "Small"
+            };
+
+            var backupPath = _modService.UpdateInGameMenuSettings(tmp, updateSettings);
+            Assert.NotNull(backupPath);
+            Assert.True(File.Exists(backupPath));
+
+            var updatedXml = File.ReadAllText(settingsPath);
+            Assert.Contains("<MenuKey>F12</MenuKey>", updatedXml);
+            Assert.Contains("<FlipMenu>true</FlipMenu>", updatedXml);
+            Assert.Contains("<ThemePreset>DarkVibe</ThemePreset>", updatedXml);
+            Assert.Contains("<MenuAccentColor>#112233</MenuAccentColor>", updatedXml);
+            Assert.Contains("<MenuBackgroundOpacity>0.9</MenuBackgroundOpacity>", updatedXml);
+            Assert.Contains("<MenuFontSize>Small</MenuFontSize>", updatedXml);
+
+            var backupXml = File.ReadAllText(backupPath);
+            Assert.Contains("<MenuKey>F9</MenuKey>", backupXml);
+            Assert.Contains("<FlipMenu>false</FlipMenu>", backupXml);
+        }
+        finally
+        {
+            Directory.Delete(tmp, true);
+        }
+    }
+
+    [Fact]
+    public void UpdateInGameMenuSettings_PreservesOtherNodes()
+    {
+        var tmp = Path.Combine(Path.GetTempPath(), Guid.NewGuid().ToString());
+        Directory.CreateDirectory(tmp);
+        try
+        {
+            var dataDir = Path.Combine(tmp, "scripts", "Data");
+            Directory.CreateDirectory(dataDir);
+            var settingsPath = Path.Combine(dataDir, "RageCoop.Client.Settings.xml");
+
+            var initialDoc = new XDocument(
+                new XElement("Settings",
+                    new XElement("Username", "SecretAgent"),
+                    new XElement("Password", "TopSecretPass"),
+                    new XElement("LastServerAddress", "playit.gg:12345"),
+                    new XElement("MenuKey", "F9")
+                )
+            );
+            initialDoc.Save(settingsPath);
+
+            var updateSettings = new InGameMenuSettings
+            {
+                MenuKey = "F11",
+                FlipMenu = true,
+                ThemePreset = "Neon",
+                AccentColor = "#FF8800",
+                BackgroundOpacity = 0.70,
+                FontSize = "Large"
+            };
+
+            _modService.UpdateInGameMenuSettings(tmp, updateSettings);
+
+            var updatedXml = File.ReadAllText(settingsPath);
+            Assert.Contains("<Username>SecretAgent</Username>", updatedXml);
+            Assert.Contains("<Password>TopSecretPass</Password>", updatedXml);
+            Assert.Contains("<LastServerAddress>playit.gg:12345</LastServerAddress>", updatedXml);
+            Assert.Contains("<MenuKey>F11</MenuKey>", updatedXml);
+            Assert.Contains("<FlipMenu>true</FlipMenu>", updatedXml);
+        }
+        finally
+        {
+            Directory.Delete(tmp, true);
+        }
+    }
+
+    [Fact]
+    public void UpdateClientSettings_WithInGameMenuSettings_UpdatesBothAddressAndMenuSettings()
+    {
+        var tmp = Path.Combine(Path.GetTempPath(), Guid.NewGuid().ToString());
+        Directory.CreateDirectory(tmp);
+        try
+        {
+            var dataDir = Path.Combine(tmp, "scripts", "RageCoop", "Data");
+            Directory.CreateDirectory(dataDir);
+            var settingsPath = Path.Combine(dataDir, "RageCoop.Client.Settings.xml");
+
+            var initialDoc = new XDocument(
+                new XElement("Settings",
+                    new XElement("Username", "MultiTestUser"),
+                    new XElement("LastServerAddress", "old.example:1111"),
+                    new XElement("MenuKey", "F9"),
+                    new XElement("FlipMenu", "false")
+                )
+            );
+            initialDoc.Save(settingsPath);
+
+            var menuSettings = new InGameMenuSettings
+            {
+                MenuKey = "F12",
+                FlipMenu = true,
+                ThemePreset = "Sunset",
+                AccentColor = "#FF5533",
+                BackgroundOpacity = 0.80,
+                FontSize = "Large"
+            };
+
+            var backupPath = _modService.UpdateClientSettings(tmp, "new.example:2222", menuSettings);
+            Assert.NotNull(backupPath);
+            Assert.True(File.Exists(backupPath));
+
+            var updatedXml = File.ReadAllText(settingsPath);
+            Assert.Contains("<Username>MultiTestUser</Username>", updatedXml);
+            Assert.Contains("<LastServerAddress>new.example:2222</LastServerAddress>", updatedXml);
+            Assert.Contains("<MenuKey>F12</MenuKey>", updatedXml);
+            Assert.Contains("<FlipMenu>true</FlipMenu>", updatedXml);
+            Assert.Contains("<ThemePreset>Sunset</ThemePreset>", updatedXml);
+            Assert.Contains("<MenuAccentColor>#FF5533</MenuAccentColor>", updatedXml);
+            Assert.Contains("<MenuBackgroundOpacity>0.8</MenuBackgroundOpacity>", updatedXml);
+            Assert.Contains("<MenuFontSize>Large</MenuFontSize>", updatedXml);
+        }
+        finally
+        {
+            Directory.Delete(tmp, true);
+        }
+    }
+
+    [Fact]
+    public void UpdateInGameMenuSettings_FlipMenuToggle_TogglesCorrectly()
+    {
+        var tmp = Path.Combine(Path.GetTempPath(), Guid.NewGuid().ToString());
+        Directory.CreateDirectory(tmp);
+        try
+        {
+            var dataDir = Path.Combine(tmp, "scripts", "RageCoop", "Data");
+            Directory.CreateDirectory(dataDir);
+
+            // Initial: FlipMenu = false
+            var settings = new InGameMenuSettings { FlipMenu = false };
+            _modService.UpdateInGameMenuSettings(tmp, settings);
+            var read1 = _modService.ReadInGameMenuSettings(tmp);
+            Assert.False(read1.FlipMenu);
+
+            // Toggle to true
+            settings.FlipMenu = true;
+            _modService.UpdateInGameMenuSettings(tmp, settings);
+            var read2 = _modService.ReadInGameMenuSettings(tmp);
+            Assert.True(read2.FlipMenu);
+
+            // Toggle back to false
+            settings.FlipMenu = false;
+            _modService.UpdateInGameMenuSettings(tmp, settings);
+            var read3 = _modService.ReadInGameMenuSettings(tmp);
+            Assert.False(read3.FlipMenu);
+        }
+        finally
+        {
+            Directory.Delete(tmp, true);
+        }
+    }
+
+    [Theory]
+    [InlineData("F9")]
+    [InlineData("F11")]
+    [InlineData("F12")]
+    public void UpdateInGameMenuSettings_MenuKeyOptions_SetsKeyCorrectly(string key)
+    {
+        var tmp = Path.Combine(Path.GetTempPath(), Guid.NewGuid().ToString());
+        Directory.CreateDirectory(tmp);
+        try
+        {
+            var settings = new InGameMenuSettings { MenuKey = key };
+            _modService.UpdateInGameMenuSettings(tmp, settings);
+
+            var read = _modService.ReadInGameMenuSettings(tmp);
+            Assert.Equal(key, read.MenuKey);
+
+            var settingsPath = _modService.FindClientSettings(tmp);
+            Assert.NotNull(settingsPath);
+            var xml = File.ReadAllText(settingsPath);
+            Assert.Contains($"<MenuKey>{key}</MenuKey>", xml);
+        }
+        finally
+        {
+            Directory.Delete(tmp, true);
+        }
     }
 }
