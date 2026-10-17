@@ -1,4 +1,6 @@
+using System;
 using System.Collections.ObjectModel;
+using System.Diagnostics;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using GTA5RageCoopLauncher.Models;
@@ -124,6 +126,7 @@ public partial class HostViewModel : ObservableObject
             {
                 PublicAddress = addr;
                 UpdateShareAddress();
+                StatusMessage = $"Playit UDP туннель активен: {addr}";
                 _logger.Log($"[Tunnel] Публичный адрес: {addr}");
             });
         };
@@ -133,6 +136,7 @@ public partial class HostViewModel : ObservableObject
             App.MainWindowInstance?.DispatcherQueue?.TryEnqueue(() =>
             {
                 ClaimUrl = url;
+                StatusMessage = "Требуется разовая привязка агента Playit. Нажмите «Привязать Playit в браузере».";
                 _logger.Log($"[Tunnel] Ссылка для привязки Playit: {url}");
             });
         };
@@ -362,6 +366,28 @@ $@"🎮 Приглашение в GTA V (RageCoop)!
 
         StatusMessage = "Ссылка и приглашение ragecoop:// скопированы в буфер обмена!";
         _logger.Log($"Сформировано приглашение со ссылкой: {link}");
+    }
+
+    [RelayCommand]
+    private void OpenClaimUrl()
+    {
+        if (!string.IsNullOrEmpty(ClaimUrl))
+        {
+            try
+            {
+                Process.Start(new ProcessStartInfo
+                {
+                    FileName = ClaimUrl,
+                    UseShellExecute = true
+                });
+                _logger.Log($"Открыта ссылка привязки Playit в браузере: {ClaimUrl}");
+            }
+            catch (Exception ex)
+            {
+                StatusMessage = $"Не удалось открыть браузер: {ex.Message}";
+                _logger.Log(StatusMessage, "ERROR");
+            }
+        }
     }
 
     public void SetGamePath(string path)

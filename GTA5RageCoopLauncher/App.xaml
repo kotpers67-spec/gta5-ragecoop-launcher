@@ -12,6 +12,7 @@
 
             <!-- Converters -->
             <converters:BoolToVisibilityConverter x:Key="BoolToVisibilityConverter" />
+            <converters:StringToVisibilityConverter x:Key="StringToVisibilityConverter" />
             <converters:BoolToStatusBrushConverter x:Key="BoolToStatusBrushConverter" />
             <converters:StringToBoolConverter x:Key="StringToBoolConverter" />
             <converters:BoolToPlayStopGlyphConverter x:Key="BoolToPlayStopGlyphConverter" />

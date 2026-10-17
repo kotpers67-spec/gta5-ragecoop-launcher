@@ -412,7 +412,8 @@ public class NetworkService : INetworkService
             Process.Start(new ProcessStartInfo
             {
                 FileName = installerPath,
-                UseShellExecute = true
+                UseShellExecute = true,
+                Verb = "runas"
             });
             return true;
         }

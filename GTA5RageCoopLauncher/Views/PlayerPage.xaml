@@ -40,6 +40,8 @@
                         <Button Grid.Column="2" Content="Обзор..." Click="BrowseGameFolder_Click"/>
                     </Grid>
                     <TextBox Text="{x:Bind ViewModel.GamePath, Mode=TwoWay}" IsReadOnly="False" PlaceholderText="C:\Games\Grand Theft Auto V"/>
+                    <TextBlock Text="{x:Bind ViewModel.GameEditionText, Mode=OneWay}" 
+                               FontSize="12" FontWeight="Medium" Foreground="{ThemeResource AccentTextFillColorPrimaryBrush}" TextWrapping="Wrap"/>
                 </StackPanel>
             </Border>
 

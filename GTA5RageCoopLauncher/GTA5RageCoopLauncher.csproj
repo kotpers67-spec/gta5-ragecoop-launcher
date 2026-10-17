@@ -21,7 +21,8 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <Content Include="Assets\**" CopyToOutputDirectory="PreserveNewest" />
+    <Content Include="Assets\**" Exclude="Assets\EmbeddedMods\**;Assets\VpnInstallers\**" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="Assets\EmbeddedMods\**;Assets\VpnInstallers\**" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 
   <ItemGroup>

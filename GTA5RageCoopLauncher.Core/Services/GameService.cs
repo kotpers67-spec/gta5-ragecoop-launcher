@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Diagnostics;
 using System.IO;
@@ -11,12 +11,23 @@ public interface IGameService
     string? DetectGamePath();
     bool IsValidGamePath(string? path);
     string? GetGameExecutable(string gamePath);
-    bool LaunchGame(string gamePath, out string error);
+    bool IsPiratedCopy(string gamePath);
+    string? GetGameVersion(string gamePath);
+    bool LaunchGame(string gamePath, out string error, string? customArgs = null);
 }
 
 public class GameService : IGameService
 {
-    private readonly string[] _exeCandidates = { "PlayGTAV.exe", "GTA5.exe" };
+    private static readonly string[] KnownCrackFiles =
+    {
+        "steam_emu.ini",
+        "steam_interfaces.txt",
+        "3dmgame.ini",
+        "3dmgame.dll",
+        "codex.ini",
+        "steam_api64.cdx",
+        "emp.dll"
+    };
 
     public string? DetectGamePath()
     {
@@ -82,48 +93,120 @@ public class GameService : IGameService
             return false;
         }
 
-        foreach (var candidate in _exeCandidates)
+        return File.Exists(Path.Combine(path, "GTA5.exe")) || File.Exists(Path.Combine(path, "PlayGTAV.exe"));
+    }
+
+    public bool IsPiratedCopy(string gamePath)
+    {
+        if (!IsValidGamePath(gamePath)) return false;
+
+        foreach (var file in KnownCrackFiles)
         {
-            if (File.Exists(Path.Combine(path, candidate)))
+            if (File.Exists(Path.Combine(gamePath, file)))
             {
                 return true;
             }
         }
 
+        // Goldberg Steam Emu folder check
+        if (Directory.Exists(Path.Combine(gamePath, "SteamSettings")) ||
+            Directory.Exists(Path.Combine(gamePath, "Goldberg Steam Emu Saves")))
+        {
+            return true;
+        }
+
+        // If PlayGTAV.exe is absent, it's almost certainly a pirated repack
+        if (!File.Exists(Path.Combine(gamePath, "PlayGTAV.exe")) && File.Exists(Path.Combine(gamePath, "GTA5.exe")))
+        {
+            return true;
+        }
+
         return false;
     }
 
-    public string? GetGameExecutable(string gamePath)
+    public string? GetGameVersion(string gamePath)
     {
         if (!IsValidGamePath(gamePath)) return null;
 
-        foreach (var candidate in _exeCandidates)
+        var gta5Exe = Path.Combine(gamePath, "GTA5.exe");
+        if (File.Exists(gta5Exe))
         {
-            var file = Path.Combine(gamePath, candidate);
-            if (File.Exists(file))
+            try
             {
-                return file;
+                var info = FileVersionInfo.GetVersionInfo(gta5Exe);
+                if (!string.IsNullOrEmpty(info.FileVersion))
+                {
+                    return info.FileVersion;
+                }
+                if (!string.IsNullOrEmpty(info.ProductVersion))
+                {
+                    return info.ProductVersion;
+                }
+            }
+            catch
+            {
+                // Fallback
             }
         }
 
         return null;
     }
 
-    public bool LaunchGame(string gamePath, out string error)
+    public string? GetGameExecutable(string gamePath)
+    {
+        if (!IsValidGamePath(gamePath)) return null;
+
+        var gta5 = Path.Combine(gamePath, "GTA5.exe");
+        var playGta = Path.Combine(gamePath, "PlayGTAV.exe");
+
+        // On pirated copies, always prioritize GTA5.exe directly to prevent Social Club crash
+        if (IsPiratedCopy(gamePath))
+        {
+            if (File.Exists(gta5)) return gta5;
+            if (File.Exists(playGta)) return playGta;
+        }
+
+        // On official releases, PlayGTAV.exe launches launcher integration
+        if (File.Exists(playGta)) return playGta;
+        if (File.Exists(gta5)) return gta5;
+
+        return null;
+    }
+
+    public bool LaunchGame(string gamePath, out string error, string? customArgs = null)
     {
         error = string.Empty;
         var exe = GetGameExecutable(gamePath);
         if (exe == null)
         {
-            error = "Исполняемый файл GTA V (PlayGTAV.exe / GTA5.exe) не найден в выбранной папке.";
+            error = "Исполняемый файл GTA V (GTA5.exe / PlayGTAV.exe) не найден в выбранной папке.";
             return false;
         }
 
         try
         {
+            // Prepare commandline arguments for offline coop and BattlEye bypass
+            var defaultArgs = "-nobattleye -noBE -scOfflineOnly -StraightIntoFreemode";
+            var finalArgs = string.IsNullOrWhiteSpace(customArgs) ? defaultArgs : $"{defaultArgs} {customArgs}".Trim();
+
+            // Also guarantee commandline.txt exists in game folder
+            try
+            {
+                var cmdFile = Path.Combine(gamePath, "commandline.txt");
+                if (!File.Exists(cmdFile))
+                {
+                    File.WriteAllText(cmdFile, "-nobattleye\n-noBE\n-scOfflineOnly\n-StraightIntoFreemode\n");
+                }
+            }
+            catch
+            {
+                // Non-critical if folder is read-only
+            }
+
             var psi = new ProcessStartInfo
             {
                 FileName = exe,
+                Arguments = finalArgs,
                 WorkingDirectory = gamePath,
                 UseShellExecute = true
             };

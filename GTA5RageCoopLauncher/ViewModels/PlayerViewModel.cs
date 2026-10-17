@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.IO;
 using System.Linq;
 using CommunityToolkit.Mvvm.ComponentModel;
@@ -32,6 +32,9 @@ public partial class PlayerViewModel : ObservableObject
     private string _modsStatusText = "Проверка компонентов...";
 
     [ObservableProperty]
+    private string _gameEditionText = "";
+
+    [ObservableProperty]
     private string _statusMessage = "";
 
     public PlayerViewModel(
@@ -60,8 +63,14 @@ public partial class PlayerViewModel : ObservableObject
         {
             AreModsReady = false;
             ModsStatusText = "Папка GTA V не выбрана или не содержит GTA5.exe.";
+            GameEditionText = "";
             return;
         }
+
+        var isPirate = _gameService.IsPiratedCopy(GamePath);
+        var version = _gameService.GetGameVersion(GamePath) ?? "не определена";
+        var edition = isPirate ? "Пиратская копия (No-SocialClub / Goldberg / Repack)" : "Официальное издание (Steam / Epic / Rockstar)";
+        GameEditionText = $"Издание: {edition} | Версия: {version}";
 
         var loadersOk = _modService.AreModLoadersInstalled(GamePath, out var missing);
         var clientOk = _modService.IsRageCoopClientInstalled(GamePath);
