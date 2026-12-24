@@ -49,8 +49,26 @@ public sealed partial class MainWindow : Window
 
         // Navigate the root frame to the main page on startup.
         RootFrame.Navigate(typeof(MainPage));
+        App.Telemetry.PreferenceChanged += RefreshTelemetryNotice; RefreshTelemetryNotice(); _ = CheckReleaseNotificationAsync();
+        this.Closed += (_, _) => App.Telemetry.PreferenceChanged -= RefreshTelemetryNotice;
     }
 
+    private async System.Threading.Tasks.Task CheckReleaseNotificationAsync()
+    {
+        var version = System.Reflection.Assembly.GetExecutingAssembly().GetName().Version?.ToString(3) ?? "2.1.1";
+        var newer = await ReleaseChecker.CheckAsync(version);
+        if (newer != null) { ReleaseNotice.Message = "Доступна версия " + newer + ". Установка вручную с официальной страницы GitHub."; ReleaseNotice.IsOpen = true; }
+    }
+    private async void OpenReleasePage_Click(object sender, RoutedEventArgs e) => await Windows.System.Launcher.LaunchUriAsync(new Uri(ReleaseChecker.ReleasesPage));
+    private void RefreshTelemetryNotice()
+    {
+        var t = App.Telemetry;
+        DiagnosticFirstRunNotice.Visibility = t.Configured && t.Decision == TelemetryDecision.Unknown ? Visibility.Visible : Visibility.Collapsed;
+        DiagnosticFirstRunDestination.Text = "Получатель: " + t.Destination;
+        DiagnosticFirstRunError.Visibility = t.LastPreferenceSaved ? Visibility.Collapsed : Visibility.Visible;
+    }
+    private void DiagnosticAllow_Click(object sender, RoutedEventArgs e) => App.Telemetry.SetEnabled(true);
+    private void DiagnosticDecline_Click(object sender, RoutedEventArgs e) => App.Telemetry.SetEnabled(false);
     private void ApplySavedBackgroundEffect()
     {
         try

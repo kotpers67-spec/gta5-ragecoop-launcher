@@ -15,11 +15,12 @@
     <Grid>
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
             <RowDefinition Height="*" />
         </Grid.RowDefinitions>
 
         <!-- Dynamic Background Layer Container -->
-        <Grid Grid.RowSpan="2">
+        <Grid Grid.RowSpan="3">
             <Border x:Name="MinimalBackgroundBorder" Background="{ThemeResource ApplicationPageBackgroundThemeBrush}" Visibility="Collapsed" />
             <Grid x:Name="ImageBackgroundGrid" Visibility="Collapsed">
                 <Image x:Name="BackgroundImageControl" Stretch="UniformToFill" />
@@ -34,6 +35,24 @@
                        FontSize="12" />
         </Grid>
 
-        <Frame x:Name="RootFrame" Grid.Row="1" />
+        <StackPanel Grid.Row="1" Spacing="4">
+            <InfoBar x:Name="ReleaseNotice" IsOpen="False" Severity="Informational" Title="Доступно обновление" IsClosable="True" Margin="16,0"><InfoBar.ActionButton><Button Content="Страница релиза" Click="OpenReleasePage_Click"/></InfoBar.ActionButton></InfoBar>
+            <Border x:Name="DiagnosticFirstRunNotice" Visibility="Collapsed" Style="{StaticResource ModernCardStyle}" MaxWidth="920" Margin="16,8">
+              <ScrollViewer MaxHeight="238" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+                <StackPanel Spacing="8">
+                  <TextBlock Text="Диагностика GTA V RAGECOOP" FontSize="15" FontWeight="SemiBold" TextWrapping="Wrap"/>
+                  <TextBlock Text="Разрешить отправлять сведения о стабильности? Версия, Windows, случайный ID установки, запуск, активность и код сбоя без текста ошибки. IP только для защиты сервера. Моды, игровые данные и файлы не отправляются." TextWrapping="Wrap" FontSize="12"/>
+                  <TextBlock x:Name="DiagnosticFirstRunDestination" TextWrapping="Wrap" FontSize="11" Foreground="{ThemeResource TextFillColorSecondaryBrush}"/>
+                  <TextBlock Text="Выбор добровольный, его можно изменить в настройках." FontSize="12" TextWrapping="Wrap"/>
+                  <TextBlock x:Name="DiagnosticFirstRunError" Text="Не удалось сохранить выбор. Отправка не началась." Visibility="Collapsed" TextWrapping="Wrap"/>
+                  <Grid ColumnSpacing="10"><Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+                    <Button Grid.Column="0" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" MinHeight="42" Click="DiagnosticAllow_Click"><TextBlock Text="Разрешить диагностику" TextWrapping="Wrap" TextAlignment="Center"/></Button>
+                    <Button Grid.Column="1" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" MinHeight="42" Click="DiagnosticDecline_Click"><TextBlock Text="Нет" TextWrapping="Wrap" TextAlignment="Center"/></Button>
+                  </Grid>
+                </StackPanel>
+              </ScrollViewer>
+            </Border>
+        </StackPanel>
+        <Frame x:Name="RootFrame" Grid.Row="2" />
     </Grid>
 </Window>

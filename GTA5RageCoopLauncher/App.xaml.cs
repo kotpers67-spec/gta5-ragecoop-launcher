@@ -1,12 +1,17 @@
 using System;
 using System.IO;
 using GTA5RageCoopLauncher.ViewModels;
+using GTA5RageCoopLauncher.Services;
 using Microsoft.UI.Xaml;
 
 namespace GTA5RageCoopLauncher;
 
 public partial class App : Application
 {
+    public static DiagnosticTelemetry Telemetry { get; } = new(
+        Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "GTA5RageCoopLauncher", "diagnostic_telemetry_consent.json"),
+        Environment.GetEnvironmentVariable("HDB_TELEMETRY_ENDPOINT") ?? "https://hdb-telemetry.kotpers67.workers.dev/v1/events",
+        System.Reflection.Assembly.GetExecutingAssembly().GetName().Version?.ToString(3) ?? "2.1.1");
     public static Window Window { get; private set; } = null!;
     public static MainWindow MainWindowInstance => (MainWindow)Window;
     public static Microsoft.UI.Dispatching.DispatcherQueue DispatcherQueue { get; private set; } = null!;
@@ -24,21 +29,22 @@ public partial class App : Application
 
         AppDomain.CurrentDomain.UnhandledException += (s, e) =>
         {
-            LogCrash("AppDomain", e.ExceptionObject?.ToString());
+            LogCrash("AppDomain", e.ExceptionObject?.ToString()); Telemetry.Error();
         };
 
         System.Threading.Tasks.TaskScheduler.UnobservedTaskException += (s, e) =>
         {
-            LogCrash("TaskScheduler", e.Exception?.ToString());
+            LogCrash("TaskScheduler", e.Exception?.ToString()); Telemetry.Error();
             e.SetObserved();
         };
 
         UnhandledException += (sender, e) =>
         {
             LogCrash("WinUI.UnhandledException", $"Message: {e.Message}\nException: {e.Exception}\nStackTrace:\n{e.Exception?.StackTrace}");
-            e.Handled = true;
+            Telemetry.Error(); e.Handled = true;
         };
 
+        AppDomain.CurrentDomain.ProcessExit += (_, _) => Telemetry.Dispose();
         InitializeComponent();
     }
 
@@ -67,7 +73,7 @@ public partial class App : Application
 
             MainVm = new MainViewModel();
             Window = new MainWindow();
-            Window.Activate();
+            Window.Activate(); Telemetry.Start();
 
             // Register ragecoop:// protocol in Windows Registry (HKCU)
             try

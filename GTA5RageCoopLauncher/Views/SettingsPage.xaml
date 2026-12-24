@@ -31,6 +31,14 @@
                      Message="{x:Bind ViewModel.StatusMessage, Mode=OneWay}"
                      Severity="Success" IsClosable="True"/>
 
+            <Border Style="{StaticResource ModernCardStyle}">
+                <StackPanel Spacing="8"><TextBlock Text="Диагностика и стабильность" FontSize="15" FontWeight="SemiBold"/>
+                    <TextBlock Text="Версия, Windows, случайный ID установки, запуск, активность и код сбоя. IP только для защиты сервера. Файлы, игровые данные и текст ошибок не передаются." TextWrapping="Wrap" FontSize="12"/>
+                    <TextBlock x:Name="TelemetryDestination" TextWrapping="Wrap" FontSize="11" Foreground="{ThemeResource TextFillColorSecondaryBrush}"/>
+                    <ToggleSwitch x:Name="TelemetryToggle" Header="Добровольная диагностика" Toggled="TelemetryToggle_Toggled"/>
+                    <TextBlock x:Name="TelemetryStatus" FontSize="12" TextWrapping="Wrap"/>
+                </StackPanel>
+            </Border>
             <!-- Setting 1: Navigation Style (Sidebar / Tabs / Dashboard) -->
             <Border Style="{StaticResource ModernCardStyle}">
                 <Grid>

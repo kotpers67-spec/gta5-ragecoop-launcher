@@ -1,5 +1,5 @@
 #define MyAppName "GTA 5 RageCoop Launcher"
-#define MyAppVersion "2.1.0"
+#define MyAppVersion "2.1.1"
 #define MyAppPublisher "kotpers67-spec"
 #define MyAppURL "https://github.com/kotpers67-spec/gta5-ragecoop-launcher"
 #define MyAppExeName "GTA5RageCoopLauncher.exe"
@@ -16,8 +16,8 @@ DefaultDirName={localappdata}\Programs\GTA 5 RageCoop Launcher
 DefaultGroupName=GTA 5 RageCoop Launcher
 DisableProgramGroupPage=no
 OutputDir=..\release_output
-OutputBaseFilename=GTA5RageCoopLauncher-v2.1.0-Setup
-SetupIconFile=..\Assets\AppIcon.ico
+OutputBaseFilename=GTA5RageCoopLauncher-v2.1.1-Setup
+SetupIconFile=..\GTA5RageCoopLauncher\Assets\AppIcon.ico
 Compression=lzma2/ultra64
 SolidCompression=yes
 WizardStyle=modern
