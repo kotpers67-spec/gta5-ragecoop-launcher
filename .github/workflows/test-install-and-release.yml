@@ -1,0 +1,126 @@
+name: Test exact GTA 2.1.1 installer and release once
+on:
+  push:
+    branches: [telemetry-test-release-20261224]
+    paths: ['.github/workflows/test-install-and-release.yml']
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: gta-2-1-1-test-release
+  cancel-in-progress: false
+jobs:
+  install:
+    if: github.repository == 'kotpers67-spec/gta5-ragecoop-launcher' && github.ref == 'refs/heads/telemetry-test-release-20261224'
+    runs-on: windows-latest
+    timeout-minutes: 12
+    outputs:
+      setup_sha: ${{ steps.integrity.outputs.sha }}
+    steps:
+      - name: Fetch and verify exact successful build archive
+        id: integrity
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $repo = $env:GITHUB_REPOSITORY
+          $r = gh api repos/$repo/actions/runs/51554245799 | ConvertFrom-Json
+          $a = gh api repos/$repo/actions/artifacts/17753813847 | ConvertFrom-Json
+          if ($r.conclusion -ne 'success' -or $r.head_sha -ne 'd1421380b7a163a89a98ad89b602079a027e2743' -or $a.workflow_run.id -ne 51554245799 -or $a.expired -or $a.digest -ne 'sha256:39271842f8424be9523e5d435e2d387a5b82db456dbd9a4a399d6a6decaf911b') { throw 'Artifact provenance mismatch' }
+          curl.exe --fail --silent --show-error --location --header "Authorization: Bearer $env:GH_TOKEN" --header 'Accept: application/vnd.github+json' --output exact.zip "https://api.github.com/repos/$repo/actions/artifacts/17753813847/zip"
+          if ($LASTEXITCODE) { throw 'Artifact download failed' }
+          if ((Get-FileHash exact.zip -Algorithm SHA256).Hash.ToLowerInvariant() -ne '39271842f8424be9523e5d435e2d387a5b82db456dbd9a4a399d6a6decaf911b') { throw 'Archive SHA-256 mismatch' }
+          Expand-Archive -LiteralPath exact.zip -DestinationPath exact
+          $files = @(Get-ChildItem exact -File -Recurse)
+          if ($files.Count -ne 2) { throw 'Unexpected archive contents' }
+          $setup = Join-Path (Resolve-Path exact) 'GTA5RageCoopLauncher-v2.1.1-Setup.exe'
+          $manifest = Join-Path (Resolve-Path exact) 'SHA256SUMS.txt'
+          if (!(Test-Path -LiteralPath $setup) -or !(Test-Path -LiteralPath $manifest)) { throw 'Expected files missing' }
+          $line = (Get-Content -LiteralPath $manifest -Raw).Trim()
+          if ($line -notmatch '^([a-fA-F0-9]{64})\s+GTA5RageCoopLauncher-v2\.1\.1-Setup\.exe$') { throw 'Invalid checksum manifest' }
+          $expected = $Matches[1].ToLowerInvariant()
+          $actual = (Get-FileHash -LiteralPath $setup -Algorithm SHA256).Hash.ToLowerInvariant()
+          if ($actual -ne $expected) { throw 'Installer SHA mismatch' }
+          "sha=$actual" | Out-File -FilePath $env:GITHUB_OUTPUT -Append -Encoding utf8
+          Write-Host "Verified installer SHA-256 $actual"
+      - name: Install, verify and uninstall in clean Windows VM
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $setup = (Resolve-Path 'exact/GTA5RageCoopLauncher-v2.1.1-Setup.exe').Path
+          $dest = Join-Path $env:RUNNER_TEMP 'GTA-2.1.1-install-test'
+          $log = Join-Path $env:RUNNER_TEMP 'gta-install.log'
+          $proto = 'HKCU:\Software\Classes\ragecoop'
+          $key = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall\{C78DF2A1-94B2-4E38-A39B-89E9F034C0A8}_is1'
+          if ((Test-Path -LiteralPath $dest) -or (Test-Path -LiteralPath $proto) -or (Test-Path -LiteralPath $key)) { throw 'Runner not clean' }
+          $p = Start-Process -FilePath $setup -ArgumentList @('/VERYSILENT','/SUPPRESSMSGBOXES','/NORESTART','/SP-',('/DIR="' + $dest + '"'),('/LOG="' + $log + '"')) -PassThru -Wait -WindowStyle Hidden
+          if ($p.ExitCode -ne 0) { throw "Installer exit $($p.ExitCode)" }
+          $exe = Join-Path $dest 'GTA5RageCoopLauncher.exe'
+          $dll = Join-Path $dest 'GTA5RageCoopLauncher.dll'
+          $un = Join-Path $dest 'unins000.exe'
+          foreach ($file in @($exe,$dll,$un,(Join-Path $dest 'hostfxr.dll'),(Join-Path $dest 'coreclr.dll'),(Join-Path $dest 'resources.pri'))) { if (!(Test-Path -LiteralPath $file -PathType Leaf)) { throw "Missing installed file $file" } }
+          $version = [System.Reflection.AssemblyName]::GetAssemblyName($dll).Version.ToString()
+          if ($version -ne '2.1.1.0') { throw "Installed assembly version mismatch: $version" }
+          $record = Get-ItemProperty -LiteralPath $key
+          if ($record.DisplayVersion -ne '2.1.1') { throw 'Uninstall record version mismatch' }
+          $command = (Get-Item -LiteralPath (Join-Path $proto 'shell\open\command')).GetValue('')
+          if ($command -ne ('"' + $exe + '" "%1"')) { throw 'ragecoop protocol association mismatch' }
+          Write-Host "PASS install exit=0 assembly=$version runtime=present protocol=correct uninstall entry=correct"
+          # The silent installer skips application launch. Never opt in to diagnostics or join a game.
+          $env:HDB_TELEMETRY_ENDPOINT = 'http://127.0.0.1:1/v1/events'
+          if ([Environment]::UserInteractive) {
+            $app = Start-Process -FilePath $exe -WorkingDirectory $dest -PassThru
+            try {
+              Start-Sleep -Seconds 10
+              $app.Refresh()
+              if ($app.HasExited) { throw 'Launcher exited during smoke startup' }
+              $startup = Get-Content -LiteralPath (Join-Path $dest 'startup.log') -Raw
+              if ($startup -notmatch 'Application.Start callback' -or $startup -match 'FATAL EXCEPTION IN MAIN|EXCEPTION IN APPLICATION.START') { throw 'Launcher startup log failed' }
+              Write-Host "PASS launcher process and startup callback; window handle=$($app.MainWindowHandle). No UI interaction performed."
+            } finally { if (!$app.HasExited) { $app.CloseMainWindow() | Out-Null; if (!$app.WaitForExit(3000)) { Stop-Process -Id $app.Id -Force } } }
+          } else { Write-Host 'GUI launch skipped: runner is noninteractive, installation verified.' }
+          $p = Start-Process -FilePath $un -ArgumentList @('/VERYSILENT','/SUPPRESSMSGBOXES','/NORESTART') -PassThru -Wait -WindowStyle Hidden
+          if ($p.ExitCode -ne 0 -or (Test-Path -LiteralPath $exe) -or (Test-Path -LiteralPath $key) -or (Test-Path -LiteralPath $proto)) { throw 'Uninstall failed or left registered files' }
+          Write-Host 'PASS uninstall exit=0, executable and registry entries removed.'
+  release:
+    if: github.repository == 'kotpers67-spec/gta5-ragecoop-launcher' && github.ref == 'refs/heads/telemetry-test-release-20261224'
+    needs: install
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      actions: read
+      contents: write
+    steps:
+      - name: Reverify exact tested artifact and publish one release
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TESTED_SHA: ${{ needs.install.outputs.setup_sha }}
+        run: |
+          set -euo pipefail
+          repo="$GITHUB_REPOSITORY"
+          tag=v2.1.1
+          exe=GTA5RageCoopLauncher-v2.1.1-Setup.exe
+          target=d1421380b7a163a89a98ad89b602079a027e2743
+          test "$(gh api "repos/$repo/releases/latest" --jq .tag_name)" = v2.1.0
+          if gh api "repos/$repo/releases/tags/$tag" >/dev/null 2>&1 || gh api "repos/$repo/git/ref/tags/$tag" >/dev/null 2>&1; then echo 'Tag/release already exists; refusing overwrite'; exit 1; fi
+          curl --fail --silent --show-error --location --header "Authorization: Bearer $GH_TOKEN" --header 'Accept: application/vnd.github+json' --output exact.zip "https://api.github.com/repos/$repo/actions/artifacts/17753813847/zip"
+          echo '39271842f8424be9523e5d435e2d387a5b82db456dbd9a4a399d6a6decaf911b  exact.zip' | sha256sum -c -
+          unzip -q exact.zip -d exact
+          cd exact
+          test "$(find . -type f | wc -l)" = 2
+          sha256sum -c SHA256SUMS.txt
+          test "$(sha256sum "$exe" | cut -d' ' -f1)" = "$TESTED_SHA"
+          size=$(stat -c '%s' "$exe")
+          body='Windows x64 self-contained .NET 8 installer. Opt-in diagnostic telemetry (off until consent), safe GitHub update checking and notification; installation remains manual. CI artifact integrity and clean Inno Setup install/uninstall verified. Unsigned installer. No gameplay or production telemetry tested.'
+          id=$(gh api --method POST "repos/$repo/releases" -f tag_name="$tag" -f target_commitish="$target" -f name='GTA5 RageCoop Launcher 2.1.1' -f body="$body" -F draft=true -F prerelease=false --jq .id)
+          gh release upload "$tag" "$exe" SHA256SUMS.txt --repo "$repo"
+          msha=$(sha256sum SHA256SUMS.txt | cut -d' ' -f1)
+          msize=$(stat -c '%s' SHA256SUMS.txt)
+          gh api "repos/$repo/releases/$id" > metadata.json
+          jq -e --arg exe "$exe" --arg digest "sha256:$TESTED_SHA" --argjson size "$size" --arg mdigest "sha256:$msha" --argjson msize "$msize" '.draft == true and .tag_name == "v2.1.1" and (.assets | length == 2) and any(.assets[]; .name == $exe and .state == "uploaded" and .digest == $digest and .size == $size) and any(.assets[]; .name == "SHA256SUMS.txt" and .state == "uploaded" and .digest == $mdigest and .size == $msize)' metadata.json
+          gh api --method PATCH "repos/$repo/releases/$id" -F draft=false -f make_latest=true --jq '{tag_name,draft,html_url}'
+          test "$(gh api "repos/$repo/git/ref/tags/$tag" --jq .object.sha)" = "$target"
+          curl -fsS "https://api.github.com/repos/$repo/releases/latest" > public.json
+          jq -e --arg digest "sha256:$TESTED_SHA" --arg exe "$exe" '.tag_name == "v2.1.1" and .draft == false and any(.assets[]; .name == $exe and .digest == $digest)' public.json
