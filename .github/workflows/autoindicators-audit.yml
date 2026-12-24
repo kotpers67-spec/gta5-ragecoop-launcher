@@ -1,0 +1,96 @@
+name: Isolated AutoIndicators source audit
+on:
+  push:
+    branches: [autoindicators-audit-20261224]
+    paths: [.github/workflows/autoindicators-audit.yml]
+permissions:
+  contents: read
+jobs:
+  build:
+    if: github.ref == 'refs/heads/autoindicators-audit-20261224'
+    runs-on: windows-2022
+    timeout-minutes: 10
+    steps:
+      - name: Fetch and verify precisely pinned MIT inputs
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $sha = '84b6147505e230113bfc282f5c24f7f46eecf917'
+          $root = Join-Path $env:RUNNER_TEMP 'autoindicators-audit'
+          $src = Join-Path $root 'src'
+          $artifact = Join-Path $root 'artifact'
+          New-Item -ItemType Directory -Force $src,$artifact,(Join-Path $root 'build') | Out-Null
+          $hashes = [ordered]@{
+            'AutoIndicators/AutoIndicators.cpp' = 'de7d5cfa08fe4083276111c2da0177ec4359d2cc96d88dd647a1bb740321c396'
+            'AutoIndicators/test.cpp' = 'ac67160be2ec169dc5ae66ebacc6d70874291bacca445570191456cd07096177'
+            'include/vise.h' = '8669890f759dc2559b02cbb01e8a62228d955c7c85ab8d541126af6f586e1f20'
+            'include/vise_menu_ext.h' = '027ed45442a8c393ab0fffae81f3f46f87f3effcc5b96c5076e1e9beabe461dc'
+            'include/VISE-LICENSE.txt' = '7d03172fe49e3f60466badac47b3ddf015c3b3c5bca7afbdf55921f21c030c3d'
+            'LICENSE' = '1509bb50edb2656d634b519745d1f780adb04fad2993c2b42a5acc9ce53efcba'
+            'THIRD-PARTY-NOTICES.md' = '13c2d374902f4d0f0f1fcadf561abc81389f4f238eb3b35a351becdfdf27ea09'
+          }
+          foreach ($item in $hashes.GetEnumerator()) {
+            $dest = Join-Path $src $item.Key
+            New-Item -ItemType Directory -Force (Split-Path $dest) | Out-Null
+            Invoke-WebRequest -Uri "https://raw.githubusercontent.com/LoronsoDev/gta6-vise-mods/$sha/$($item.Key)" -OutFile $dest
+            if ((Get-FileHash -LiteralPath $dest -Algorithm SHA256).Hash -ine $item.Value) { throw "Pinned input mismatch: $($item.Key)" }
+            Write-Host "Verified $($item.Key) $($item.Value)"
+          }
+          Copy-Item (Join-Path $src 'LICENSE') (Join-Path $artifact 'LICENSE-LoronsoDev.txt')
+          Copy-Item (Join-Path $src 'include/VISE-LICENSE.txt') $artifact
+          Copy-Item (Join-Path $src 'THIRD-PARTY-NOTICES.md') $artifact
+          @{upstream='https://github.com/LoronsoDev/gta6-vise-mods';commit=$sha;tag='v1.2.1';mod_version='1.0.2';inputs=$hashes} | ConvertTo-Json -Depth 4 | Set-Content (Join-Path $artifact 'source-provenance.json') -Encoding utf8
+          $vswhere = Join-Path ${env:ProgramFiles(x86)} 'Microsoft Visual Studio/Installer/vswhere.exe'
+          $vs = & $vswhere -latest -products '*' -requires Microsoft.VisualStudio.Component.VC.Tools.x86.x64 -property installationPath
+          if (-not $vs) { throw 'MSVC not present' }
+          $vcvars = Join-Path $vs 'VC/Auxiliary/Build/vcvars64.bat'
+          if (-not (Test-Path $vcvars)) { throw 'vcvars64 missing' }
+          "AUDIT_ROOT=$root" | Out-File $env:GITHUB_ENV -Append -Encoding utf8
+          "VCVARS=$vcvars" | Out-File $env:GITHUB_ENV -Append -Encoding utf8
+      - name: Build standalone plugin and upstream synthetic tests
+        shell: cmd
+        run: |
+          call "%VCVARS%" || exit /b 1
+          cd /d "%AUDIT_ROOT%\build"
+          set CL_COMMON=/nologo /utf-8 /O2 /std:c++20 /EHsc /MT /W4 /DNOMINMAX /DWIN32_LEAN_AND_MEAN /I"%AUDIT_ROOT%\src\include"
+          cl /Bv %CL_COMMON% /LD "%AUDIT_ROOT%\src\AutoIndicators\AutoIndicators.cpp" user32.lib psapi.lib /link /OUT:AutoIndicators.asi /INCREMENTAL:NO > "%AUDIT_ROOT%\artifact\build.log" 2>&1
+          if errorlevel 1 (type "%AUDIT_ROOT%\artifact\build.log" & exit /b 1)
+          type "%AUDIT_ROOT%\artifact\build.log"
+          cl %CL_COMMON% /I"%AUDIT_ROOT%\src\AutoIndicators" "%AUDIT_ROOT%\src\AutoIndicators\test.cpp" user32.lib psapi.lib /Fe:test_autoindicators.exe > "%AUDIT_ROOT%\artifact\unit-build.log" 2>&1
+          if errorlevel 1 (type "%AUDIT_ROOT%\artifact\unit-build.log" & exit /b 1)
+          type "%AUDIT_ROOT%\artifact\unit-build.log"
+          test_autoindicators.exe > "%AUDIT_ROOT%\artifact\unit-test.log" 2>&1
+          if errorlevel 1 (type "%AUDIT_ROOT%\artifact\unit-test.log" & exit /b 1)
+          type "%AUDIT_ROOT%\artifact\unit-test.log"
+          dumpbin /headers /imports /exports AutoIndicators.asi > "%AUDIT_ROOT%\artifact\pe-audit.txt" 2>&1 || exit /b 1
+          copy /y AutoIndicators.asi "%AUDIT_ROOT%\artifact\AutoIndicators.asi" || exit /b 1
+      - name: Verify native format and record independent artifact hashes
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $artifact = Join-Path $env:AUDIT_ROOT 'artifact'
+          $pe = Get-Content (Join-Path $artifact 'pe-audit.txt') -Raw
+          foreach ($p in @('8664 machine \(x64\)', '\bDLL\b', '\bvise_plugin_init\b', '\bvise_plugin_shutdown\b')) {
+            if ($pe -notmatch $p) { throw "Required PE item absent: $p" }
+          }
+          if ($pe -match '(?im)^\s*(WININET|WINHTTP|URLMON|WS2_32)\.dll\s*$') { throw 'Unexpected network import' }
+          $tests = Get-Content (Join-Path $artifact 'unit-test.log') -Raw
+          if ($tests -notmatch 'ALL PASSED') { throw 'Upstream test marker missing' }
+          $items = Get-ChildItem -LiteralPath $artifact -File | Sort-Object Name | ForEach-Object { "$( (Get-FileHash -LiteralPath $_.FullName).Hash.ToLowerInvariant() )  $($_.Name)" }
+          $items | Set-Content (Join-Path $artifact 'SHA256SUMS.txt') -Encoding utf8
+          $items | Write-Host
+      - name: Keep build as short-lived artifact (not release)
+        id: upload
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: AutoIndicators-1.0.2-source-audit
+          path: ${{ runner.temp }}/autoindicators-audit/artifact/
+          if-no-files-found: error
+          retention-days: 3
+      - name: Report artifact digest
+        shell: pwsh
+        env:
+          ARTIFACT_DIGEST: ${{ steps.upload.outputs.artifact-digest }}
+        run: |
+          Write-Host "Artifact SHA256: $env:ARTIFACT_DIGEST"
+          "Artifact SHA256: $env:ARTIFACT_DIGEST" | Add-Content $env:GITHUB_STEP_SUMMARY
