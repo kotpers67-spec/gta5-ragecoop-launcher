@@ -1,0 +1,45 @@
+name: Windows candidate build (no release)
+on:
+  push:
+    branches: [telemetry-build-20261224]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  candidate:
+    if: github.ref == 'refs/heads/telemetry-build-20261224'
+    runs-on: windows-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '8.0.x'
+      - name: Verify consent and release comparison with fake HTTP only
+        run: dotnet run --project ci/TelemetrySmoke/TelemetrySmoke.csproj -c Release
+      - name: Build self-contained Windows x64 candidate
+        run: dotnet publish GTA5RageCoopLauncher/GTA5RageCoopLauncher.csproj -c Release -p:Platform=x64 -r win-x64 --self-contained true -o dist
+      - name: Package a setup when official compiler is preinstalled; otherwise portable
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force candidate-output | Out-Null
+          $iscc = Get-Command ISCC.exe -ErrorAction SilentlyContinue | Select-Object -ExpandProperty Source -ErrorAction SilentlyContinue
+          if (!$iscc) {
+            $candidate = 'C:\Program Files (x86)\Inno Setup 6\ISCC.exe'
+            if (Test-Path -LiteralPath $candidate) { $iscc = $candidate }
+          }
+          if ($iscc) {
+            & $iscc 'installer/GTA5RageCoopLauncher.iss'
+            if ($LASTEXITCODE) { throw 'Inno compiler failed' }
+            Copy-Item -LiteralPath 'release_output/GTA5RageCoopLauncher-v2.1.1-Setup.exe' -Destination candidate-output
+          } else {
+            Write-Warning 'Inno Setup not preinstalled; producing portable candidate only, not a setup.'
+            Compress-Archive -Path dist/* -DestinationPath candidate-output/GTA5RageCoopLauncher-v2.1.1-Portable.zip
+          }
+          Get-ChildItem candidate-output -File | Get-FileHash -Algorithm SHA256 | ForEach-Object { "$( $_.Hash.ToLowerInvariant() )  $( Split-Path $_.Path -Leaf )" } | Set-Content candidate-output/SHA256SUMS.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: GTA5RageCoopLauncher-2.1.1-windows-candidate
+          path: candidate-output/*
+          if-no-files-found: error
+          retention-days: 3
